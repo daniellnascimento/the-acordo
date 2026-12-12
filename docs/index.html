@@ -547,6 +547,11 @@ body.ov #pauseB{display:none}
 .fc .fcb .pri{background:#e8358a;border:0;color:#fff;border-radius:8px;padding:10px 14px;font:600 14px "Rethink Sans";cursor:pointer}
 .fc .esq{text-align:left;font:13px/1.6 "Special Elite",monospace;background:#e8e0c8;color:#2a2418;border-radius:4px;padding:8px 12px;margin:8px auto;max-width:360px;transform:rotate(-1deg)}.fc .esq s{opacity:.45}
 
+.cd{max-width:420px;margin:0 auto;text-align:center}.cd .whs{display:flex;gap:12px;justify-content:center;margin:14px 0}
+.cd .wh{display:flex;flex-direction:column;align-items:center;gap:4px}.cd .wh b{font:700 34px "Rethink Sans";width:52px;padding:8px 0;background:#16191f;border:1px solid #555;border-radius:8px}
+.cd .wh button{background:#222;border:1px solid #444;color:#ddd;border-radius:6px;width:52px;padding:8px 0;cursor:pointer}
+.cd .pri{background:#e8358a;border:0;color:#fff;border-radius:8px;padding:12px 26px;font:600 15px "Rethink Sans";cursor:pointer;margin-top:6px}
+
 </style>
 </head>
 <body>
@@ -1108,14 +1113,15 @@ function loading(cb,quick){ S.state='load'; S.loadReady=false; const L=$('lart')
   (quick?['k11']:['k1','k2','k8','k9','k12','k5','k10','k3','k4','k11']).map(k=>'art/'+k+'.jpg').forEach(src=>{const im=new Image();im.src=src;if(src.endsWith('k11.jpg'))im.className='grp';L.insertBefore(im,L.firstChild);}); $('load').classList.remove('hide'); $('ldIcon').classList.remove('hide'); showTips(); $('lart').querySelector('.spin').innerHTML='<i></i>Carregando';
   const ims=[...L.querySelectorAll('img')].reverse(); let n=0; const show=()=>{ims.forEach((im,j)=>{ const was=im.classList.contains('on'), now=j===n%ims.length; im.classList.toggle('on',now); if(was&&!now){ im.classList.add('prev'); setTimeout(()=>im.classList.remove('prev'),2000); } }); $('ltip').textContent=TIPS[n%TIPS.length]; n++;};
   show(); const iv=setInterval(show,quick?1200:1400); drone([36.7,55],260,.05);
-  const fin=()=>{ clearInterval(iv); S.loadDone=null; $('ldIcon').classList.add('hide'); hideTips(); const L2=$('load'); L2.style.transition='opacity .5s ease-in-out'; L2.style.opacity=0; setTimeout(()=>{ L2.classList.add('hide'); L2.style.opacity=1; cb(); },500); }; S.loadDone=fin;
+  const fin=()=>{ clearInterval(iv); S.loadDone=null; $('ldIcon').classList.add('hide'); hideTips(); const L2=$('load');
+    try{ cb(); }catch(err){ console.error(err); } try{ R.compile(scene,cam); }catch(_){}
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ L2.style.transition='opacity .5s ease-in-out'; L2.style.opacity=0; setTimeout(()=>{ L2.classList.add('hide'); L2.style.opacity=1; },500); })); }; S.loadDone=fin;
   setTimeout(()=>{ if(S.loadDone===fin)fin(); },quick?1200:4200); }
 
 /* ---------- itens e inventário ---------- */
 const ITEMS={msg:{n:'Mensagem anônima',img:'art/re_msg.jpg',d:'Chegou às 8h41, assim que eu pisei no lounge. Número desconhecido: "Um de vocês já sabia."'},
  ssd:{n:'SSD externo',img:'art/re_ssd.jpg',d:'Estava preso com fita atrás do piano do Bruno. Na fita, uma lua desenhada à caneta. Ainda não dá pra ver o que tem dentro.'},
  cracha:{n:'Crachá do Victor',img:'art/re_cracha.jpg',d:'Achado entre as almofadas do sofá. Última passagem na catraca: 2h14 da madrugada.'},
- chaveF:{n:'Chave do quadro de força',img:'art/re_chave.jpg',d:'Estava colada atrás do extintor, perto do elevador. Abre o cadeado do quadro de força do lado da sala do Victor.'},
  chave:{n:'Chave do armário 3',img:'art/re_chave.jpg',d:'Estava enterrada no vaso do lounge. De quem é o armário 3?'},
  papel:{n:'Papel com 14 · 03',img:'art/re_papel.jpg',d:'Saiu de dentro da tecla desafinada do piano. Catorze de março? Ou uma senha?'},
  bilhete:{n:'Bilhete assinado por B.',img:'art/re_bilhete.jpg',d:'Atrás da foto da festa: "V., não assina a exceção sem falar comigo antes. — B."'}};
@@ -1265,6 +1271,20 @@ function phoneIntro(cb){ phoneMsg({from:'Número desconhecido',text:'Um de você
 
 
 $('bNext').onclick=()=>{ if(S.nexting||$('map').classList.contains('hide'))return; S.nexting=true; const n=(S.cap||1)+1; $('mtip').style.opacity=0; $('map').classList.add('hide'); loading(()=>{ S.nexting=false; if(START[n])START[n](); },true); };
+
+// Teste por capítulo (só para testar; remover antes de entregar o presente).
+// Abre direto um capítulo com o estado de quem chegou nele jogando, num espaço de save separado (9),
+// sem mexer nas partidas 1, 2 e 3. Entrada: botão "Testar capítulo" no menu, ou link com ?cap=N / #cap=N.
+const TEST_SAVES={"2":{"v":1,"cap":2,"t":1797086666558,"inv":["msg","ssd"],"pos":[6,-3.9],"scans":{"1":2},"piano":true,"talked":true,"ssd":true,"marks":true,"obj":2,"d1":0,"d2":0,"integ":2,"choice":0,"fresh":true,"done":false},"3":{"v":1,"cap":3,"t":1797086774811,"inv":["msg","ssd","cartao","excecao","acordo","registros"],"pos":[5.95,-3.75],"scans":{"1":2},"c2":{"_last":178112.3,"_wall":1797086752020,"alarm":1,"awayUntil":0,"_back":475,"cartao":1,"exc":1,"mesa":1,"buscas":1,"d3":0,"lara":1,"d6":0,"p1":1,"bianca":1,"socios":1,"d4":1,"d7":0,"elisa":1,"end":1},"piano":true,"talked":true,"ssd":true,"marks":true,"obj":4,"d1":0,"d2":0,"integ":5,"choice":0,"fresh":true,"done":false},"4":{"v":1,"cap":4,"t":1797086918501,"inv":["msg","ssd","cartao","excecao","acordo","registros","gravacao","servidor"],"pos":[-0.2,4.2],"safeTries":1,"safeOpen":1,"scans":{"1":2},"c2":{"_last":178112.3,"_wall":1797086752020,"alarm":1,"awayUntil":0,"_back":475,"cartao":1,"exc":1,"mesa":1,"buscas":1,"d3":0,"lara":1,"d6":0,"p1":1,"bianca":1,"socios":1,"d4":1,"d7":0,"elisa":1,"end":1},"c3":{"d7":1,"monitor":1,"pc":1,"foto":1,"msg":1,"cortica":1,"cofre":1,"senha":{"0":1,"1":1,"2":1,"3":1},"cadeado":1,"forca":1,"forcaOn":0,"camOff":0,"forcaFim":84434.40000000002,"fech":true,"fechAbriu":[],"camBack":1,"piano":1,"ramal":1,"elisa":1,"stealth":0,"seen":0,"tiOpen":1,"tiIn":1,"p3":1,"bruno":1,"d8":0,"d9":0,"p4":1,"ready":1,"end":1},"piano":true,"talked":true,"ssd":true,"marks":true,"obj":5,"d1":0,"d2":0,"integ":6,"choice":0,"fresh":true,"done":false},"5":{"v":1,"cap":5,"t":1797086962451,"inv":["msg","ssd","cartao","excecao","acordo","registros","gravacao","servidor","eclipse","procuracao"],"pos":[-5.4,-3.4],"safeTries":1,"safeOpen":1,"scans":{"1":2},"c2":{"_last":178112.3,"_wall":1797086752020,"alarm":1,"awayUntil":0,"_back":475,"cartao":1,"exc":1,"mesa":1,"buscas":1,"d3":0,"lara":1,"d6":0,"p1":1,"bianca":1,"socios":1,"d4":1,"d7":0,"elisa":1,"end":1},"c3":{"d7":1,"monitor":1,"pc":1,"foto":1,"msg":1,"cortica":1,"cofre":1,"senha":{"0":1,"1":1,"2":1,"3":1},"cadeado":1,"forca":1,"forcaOn":0,"camOff":0,"forcaFim":84434.40000000002,"fech":true,"fechAbriu":[],"camBack":1,"piano":1,"ramal":1,"elisa":1,"stealth":0,"seen":0,"tiOpen":1,"tiIn":1,"p3":1,"bruno":1,"d8":0,"d9":0,"p4":1,"ready":1,"end":1},"c4":{"quadro":1,"qsaid":1,"open":1,"read":1,"proc":1,"bianca":1,"d10":1,"d11":"Bianca"},"piano":true,"talked":true,"ssd":true,"marks":true,"obj":6,"d1":0,"d2":0,"integ":7,"choice":0,"fresh":true,"done":false}};
+function testCap(n){ SLOT=9; stopMenu(); $('saves').classList.add('hide'); const T=$('title'); T.style.transition='opacity .6s ease-in-out'; T.style.opacity=0;
+  setTimeout(()=>{ T.classList.add('hide'); T.style.opacity=1; if(n===1){ startNew(9,'Teste capítulo 1'); return; }
+    const d=JSON.parse(JSON.stringify(TEST_SAVES[n])); d.t=Date.now(); d.name='Teste capítulo '+n; S.saveName=d.name; loading(()=>continueGame(d)); },600); }
+function openTestCaps(){ const P=$('saves'), L=P.querySelector('.list'); P.querySelector('h3').textContent='Testar capítulo · escolha qual'; L.innerHTML=''; click();
+  [[1,'A transferência'],[2,'Todos têm segredos'],[3,'O desaparecimento'],[4,'O acordo'],[5,'A última decisão']].forEach(([n,t])=>{ const b=document.createElement('button'); b.className='slot'; b.innerHTML=`<b>Capítulo ${n}</b><span>${t}</span>`; b.onclick=()=>testCap(n); L.appendChild(b); });
+  P.classList.remove('hide'); }
+(()=>{ const nav=$('title').querySelector('nav'), b=document.createElement('button'); b.id='bTest'; b.textContent='Testar capítulo'; b.onclick=openTestCaps; nav.appendChild(b); })();
+const TESTCAP=(()=>{ try{ const m=(location.search+location.hash).match(/cap=(\d)/); const n=m?+m[1]:0; return n>=1&&n<=5?n:0; }catch(_){ return 0; } })();
+if(TESTCAP){ const _tt=toTitle; toTitle=function(){ _tt(); if(S.state==='title'&&TESTCAP){ const n=TESTCAP; setTimeout(()=>testCap(n),300); } }; }
 
 /* ================= capítulo 2 · Todos têm segredos ================= */
 ITEMS.acordo={n:'Acordo de parceria',img:'art/re_acordo.jpg',d:'L.A. Group e Vértice Participações, 2026. Na segunda página, a sua assinatura, circulada em caneta vermelha.'};
@@ -1507,12 +1527,13 @@ function fail(why,kind){ S.state='fail'; S.busy=true; dest=null; pend=null; path
   $('failBtn').onclick=()=>{ f.classList.remove('t','b'); f.classList.add('hide'); document.body.classList.remove('wasted'); S.slowmo=0; failStop(); S.scans={}; if(S.cap===3){ c3Retry(); return; } if(S.cap===4){ c4Retry(); return; } kind==='chapter'?c2Retry():c2RetryDesk(); }; }
 // Trilha própria do "se lascou": a música do jogo abaixa e entra um tema grave e lento, que nem no GTA.
 let FG=null;
-function failTrack(){ if(!A)return; if(mus)mus.gain.setTargetAtTime(.02,A.currentTime,.25); failStop(); const g=A.createGain(); g.gain.value=0; g.gain.setTargetAtTime(.9,A.currentTime,.05); g.connect(MASTER||A.destination); FG=g; const t0=A.currentTime;
-  const o=A.createOscillator(), og=A.createGain(); o.type='sawtooth'; o.frequency.setValueAtTime(220,t0); o.frequency.exponentialRampToValueAtTime(40,t0+2.2); og.gain.setValueAtTime(.1,t0); og.gain.exponentialRampToValueAtTime(.0001,t0+2.4); o.connect(og); og.connect(g); o.start(t0); o.stop(t0+2.5);
-  [[73.4,0],[110,6],[146.8,-6],[174.6,4]].forEach(([f,dt],i)=>{ const d=A.createOscillator(), dg=A.createGain(), lp=A.createBiquadFilter(); d.type='sawtooth'; d.frequency.value=f; d.detune.value=dt; lp.type='lowpass'; lp.frequency.setValueAtTime(200,t0+1.6); lp.frequency.linearRampToValueAtTime(900,t0+7); dg.gain.setValueAtTime(0,t0+1.6); dg.gain.linearRampToValueAtTime(i?.02:.045,t0+3); dg.gain.setValueAtTime(i?.02:.045,t0+9); dg.gain.linearRampToValueAtTime(0,t0+12); d.connect(lp); lp.connect(dg); dg.connect(g); d.start(t0+1.6); d.stop(t0+12.2); });
-  const mel=[[587.3,2.2],[523.3,2.9],[440,3.6],[349.2,4.6],[392,5.6],[293.7,6.6],[349.2,8],[220,9.2]]; mel.forEach(([f,t])=>pnote(f,t,4,.13,g)); [146.8,110].forEach((f,i)=>pnote(f,2.2+i*4.4,6,.1,g));
-  for(let i=0;i<8;i++){ const t=1.8+i*(.9+i*.12); tone(52,t,.3,'sine',.35,g); tone(48,t+.28,.3,'sine',.25,g); }
-  setTimeout(()=>{ if(FG===g)noise(1.4,.18,80,g); },1700); }
+function failTrack(){ if(!A)return; if(mus)mus.gain.setTargetAtTime(.02,A.currentTime,.25); failStop(); const g=A.createGain(); g.gain.value=.9; g.connect(MASTER||A.destination); FG=g; const t0=A.currentTime;
+  // baque grave e limpo (sem ruído)
+  const o=A.createOscillator(), og=A.createGain(); o.type='sine'; o.frequency.setValueAtTime(110,t0); o.frequency.exponentialRampToValueAtTime(38,t0+.5); og.gain.setValueAtTime(.9,t0); og.gain.exponentialRampToValueAtTime(.0001,t0+1.1); o.connect(og); og.connect(g); o.start(t0); o.stop(t0+1.2);
+  // duas notas de erro, descendo
+  [[392,.35],[261.6,.75]].forEach(([f,t])=>{ const e=A.createOscillator(), eg=A.createGain(); e.type='triangle'; e.frequency.value=f; eg.gain.setValueAtTime(0,t0+t); eg.gain.linearRampToValueAtTime(.18,t0+t+.02); eg.gain.exponentialRampToValueAtTime(.0001,t0+t+.9); e.connect(eg); eg.connect(g); e.start(t0+t); e.stop(t0+t+1); });
+  // fundo grave e calmo enquanto a tela de fracasso está aberta
+  [73.4,110].forEach(f=>{ const d=A.createOscillator(), dg=A.createGain(); d.type='sine'; d.frequency.value=f; dg.gain.setValueAtTime(0,t0+1.2); dg.gain.linearRampToValueAtTime(.05,t0+2.5); dg.gain.setValueAtTime(.05,t0+8); dg.gain.linearRampToValueAtTime(0,t0+11); d.connect(dg); dg.connect(g); d.start(t0+1.2); d.stop(t0+11.2); }); }
 function failStop(){ if(FG){ const g=FG; FG=null; g.gain.setTargetAtTime(0,A.currentTime,.4); setTimeout(()=>g.disconnect(),2500); } }
 function c2RetryDesk(){ S.c2.susp=0; S.c2.t=Math.max(20,(S.c2.t||60)-30); const p=NPC2.bianca.g; p.rotation.y=0; caio.g.position.set(.6,0,-3.3); caio.g.rotation.y=0;
   ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; S.busy=false; say([{t:'De volta pro corredor. Perdi tempo. Dessa vez, a Bianca não pode estar na mesa.',th:1}]); }
@@ -1656,7 +1677,9 @@ function buildC3(P,s){ shell(P,0x2e3036);
   // quadro de força na parede de fora da sala do Victor
   box(.56,.78,.12,M(0x4a4f56,0x0a0a0a,.1),-7.2,1.35,-1.31,P); box(.5,.07,.13,M(0xf2c200),-7.2,1.67,-1.3,P); box(.08,.08,.02,M(0xff3355,0xff3355,1),-7.0,1.1,-1.24,P);
   // caixa do extintor perto do elevador
-  box(.42,.8,.16,M(0x8a1018,0x200000,.2),2.6,1.1,-4.9,P); box(.16,.5,.16,M(0xd01820,0x300000,.3),2.6,1.0,-4.82,P); }
+  box(.42,.8,.16,M(0x8a1018,0x200000,.2),2.6,1.1,-4.9,P); box(.16,.5,.16,M(0xd01820,0x300000,.3),2.6,1.0,-4.82,P);
+  // post-its amarelos com a senha do cadeado
+  [[2.6,1.42,-4.81,0],[-1.1,1.5,-4.93,0],[2.3,1.25,1.25,1],[-7.94,1.45,1.4,2]].forEach(([x,y,z,o])=>{ const pt=box(o===2?.02:.14,.14,o===2?.14:.02,M(0xffe14a,0x403500,.3),x,y,z,P); if(o===1)pt.position.y=1.05; }); }
 function startCap3(resume,d){ S.cap=3; S.used={}; S.nexting=false; S.c3=S.c3||{}; enterScene('c3',buildC3); mood(.55,.45,.5,0xffa060); S.obj=5;
   raiP.g.visible=true; raiP.g.position.set(-.2,0,3.2); raiP.g.rotation.y=Math.PI; ivanP.g.visible=!!S.c3.bruno; if(S.c3.bruno){ ivanP.g.position.set(3.6,0,-.75); }
   if(S.c3.monitor){ openDoor('c3','victor'); } if(S.c3.tiOpen)openDoor('c3','ti');
@@ -1670,7 +1693,7 @@ function startCap3(resume,d){ S.cap=3; S.used={}; S.nexting=false; S.c3=S.c3||{}
   addHS('proposta',{at:V(1.5,1.2),spot:V(1.5,2.1),r:1.1,y:1.2,label:S.c3.prop1?'olhar a proposta de novo':'olhar a mesa da Bianca',on:()=>!S.c3.prop2,act:c3Proposta},[1.8,1.1,.8,.6,1.8,1.1]);
   addHS('lounge',{at:V(-7.9,2.6),spot:V(-7.1,2.6),r:1.1,y:2.4,label:'ir até o piano do lounge',on:()=>!!S.c3.pc&&!S.c3.piano,act:c3Piano},[.3,2.2,1.4,1.1,-7.9,2.6]);
   addHS('forca',{at:V(-7.2,-1.3),spot:V(-7.2,-.55),r:1.1,y:1.4,get label(){ return S.c3.forcaOn?'religar o quadro de força':'abrir o quadro de força'; },on:()=>true,done:()=>!S.c3.forcaOn,lvl:'y',act:c3Forca},[.6,.8,.3,1.35,-7.2,-1.3]);
-  addHS('extintor',{at:V(2.6,-4.85),spot:V(2.6,-4.1),r:1.1,y:1.3,label:'olhar o extintor',on:()=>true,done:()=>true,lvl:'y',act:c3Extintor},[.5,.9,.3,1.1,2.6,-4.85]);
+  for(const k in POSTITS){ const p=POSTITS[k]; addHS(k,{at:V(p.at[0],p.at[1]),spot:V(p.sp[0],p.sp[1]),r:1.1,y:1.6,label:'olhar o post-it',on:()=>true,done:()=>true,lvl:'y',act:()=>c3Postit(k)},[.4,.4,.3,1.4,p.at[0],p.at[1]]); }
   addHS('saida',{at:V(-.2,4.85),spot:V(-.2,4.2),r:1.2,y:1.6,label:'ir embora pela porta da frente',on:()=>!!S.c3.ready&&!S.c3.end,act:c3Saida},[1.2,2.2,.3,1.1,-.2,4.85]);
   addHS('servidor',{at:V(7.4,-2.3),spot:V(6.5,-2.3),r:1.1,y:1.1,label:'olhar o servidor secundário',on:()=>!!S.c3.tiOpen&&S.c3.p3===undefined,act:c3Servidor},[.5,.7,.6,.35,7.4,-2.3]);
   resetColl('c3'); SNAP3={INV:INV.slice(),integ:S.integ,ssd:S.ssd};
@@ -1696,16 +1719,19 @@ function c3Saida(){ const c=S.c3; c.end=1; const L=[{t:'Pego a mochila. A cadeir
 // Quando o tempo acabar, ele precisa ter voltado e religado o quadro, senão o Bruno descobre.
 const FCIRC=['Luz do andar','Ar','Câmeras','Fechaduras','Alarme'], FSW=[[0,2,3],[1,2,4],[0,1,3],[2,3,4],[0,4,1]];
 function closeDoor(key,name){ const d=SC[key].doors[name]; if(!d||!d.open)return; d.open=false; d.c.off=false; d.mesh.scale.x=1; d.mesh.position.x=d.x; d.lock.material.color.setHex(0xff3355); resetColl(key); }
-function c3Extintor(){ const c=S.c3; if(c.chaveF){ say([{t:'Só o extintor. A chave já está comigo.',th:1}]); return; }
-  if(!c.forcaVisto){ say([{t:'Um extintor vermelho na caixa de vidro. Nada de mais.',th:1}]); return; }
-  c.chaveF=1; say([{t:'"Onde o fogo não alcança." Atrás do extintor, colada com fita isolante...',th:1}],()=>pickup('chaveF')); }
+// Cadeado de senha do quadro: quatro post-its espalhados pelo andar, cada um com um dígito e a posição dele (estilo GTA)
+const SENHA_F='2906', POSTITS={pt1:{i:0,at:[2.6,-4.85],sp:[2.6,-4.1],onde:'no vidro da caixa do extintor'},pt2:{i:1,at:[-1.1,-4.88],sp:[-1.1,-4.1],onde:'na parede, ao lado do monitor de segurança'},pt3:{i:2,at:[2.3,1.25],sp:[2.3,2.1],onde:'na borda do monitor da Bianca'},pt4:{i:3,at:[-7.92,1.4],sp:[-7.1,1.4],onde:'no batente da porta do lounge'}};
+const pistaSenha=()=>[0,1,2,3].map(i=>(S.c3.senha||{})[i]!==undefined?SENHA_F[i]:'•').join(' ');
+function c3Postit(k){ const p=POSTITS[k], c=S.c3; c.senha=c.senha||{}; const novo=c.senha[p.i]===undefined; c.senha[p.i]=1; tone(1200,0,.06,'sine',.05);
+  const mark=[0,1,2,3].map(i=>i===p.i?SENHA_F[i]:'•').join(' ');
+  say([{t:'Um post-it amarelo '+p.onde+'. Só uma linha, com a letra da manutenção: "'+mark+'"',th:1},...(novo?[{t:Object.keys(c.senha).length===4?'Quatro post-its, quatro números, cada um na sua posição. '+pistaSenha()+'. É a senha do cadeado do quadro de força.':Object.keys(c.senha).length===1?'Um número e três pontinhos. Parece parte de uma senha, na posição certa.':'Mais um pedaço. Até agora: '+pistaSenha()+'.',th:1}]:[])]); }
 function c3Forca(){ const c=S.c3;
   if(c.forcaOn){ c3Religar(); return; }
   if(c.forca){ say([{t:'Já mexi aqui hoje. Se as câmeras caírem de novo, o Bruno vem direto pra cá.',th:1}]); return; }
-  if(!c.chaveF){ c.forcaVisto=1; say([{t:'O quadro de força. Trancado com um cadeado pequeno.',th:1},{t:'Na porta, um adesivo velho da manutenção: "Chave reserva: onde o fogo não alcança."',th:1}]); return; }
+  if(!c.cadeado){ c3Cadeado(); return; }
   const st=[1,1,1,1,1]; let presses=0; const MAX=10;
   const lamps=()=>FCIRC.map((n,i)=>`<div class="lp ${st[i]?'on':''}"><i></i>${n}</div>`).join('');
-  panel(`<div class="fc"><h3>Quadro de força</h3><p class="bdq">O cadeado abre. Cinco disjuntores sem etiqueta. Cada um liga e desliga três circuitos ao mesmo tempo. Se a luz do andar ou o alarme estiverem apagados quando você fechar o quadro, a segurança percebe na hora.</p>
+  panel(`<div class="fc"><h3>Quadro de força</h3><p class="bdq">Cinco disjuntores sem etiqueta. Cada um liga e desliga três circuitos ao mesmo tempo. Se a luz do andar ou o alarme estiverem apagados quando você fechar o quadro, a segurança percebe na hora.</p>
     <div class="esq"><b>Esquema da manutenção</b> (meio apagado pela umidade)<br>D1 · luz, câmeras, fechaduras<br>D2 · ar, câmeras, alarme<br>D3 · <s>????????</s><br>D4 · câmeras, fechaduras, alarme<br>D5 · luz, <s>?????</s>, alarme</div>
     <div class="lps" id="fcL">${lamps()}</div><div class="sws">${FSW.map((w,i)=>`<button class="sw" data-i="${i}"><b></b>D${i+1}</button>`).join('')}</div>
     <p class="kpm" id="fcM">Só as câmeras apagadas: 30 segundos. Câmeras e fechaduras: 20 segundos, com as portas destravadas. Depois, volte aqui e religue antes do tempo acabar.</p>
@@ -1715,12 +1741,17 @@ function c3Forca(){ const c=S.c3;
     if(presses>=MAX)$('fcM').textContent='O disjuntor geral esquentou. Não dá pra mexer mais: feche o quadro.'; });
   $('fcGo').onclick=()=>{ const off=FCIRC.map((n,i)=>!st[i]); if(off.every(v=>!v)){ $('ovl')._close(); return; }
     c.forca=1; $('ovl')._close();
-    if(off[0]||off[4]){ noise(.8,.3,900); tone(55,0,1,'sawtooth',.15); const f=$('flashR'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),600); if(off[0])mood(.05,.05,.05,0x220000);
+    if(off[0]||off[4]){ tone(60,0,.8,'sine',.3); const f=$('flashR'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),600); if(off[0])mood(.05,.05,.05,0x220000);
       say([{t:off[0]?'O andar inteiro apaga. Só as luzes de emergência.':'Um bipe agudo: o alarme acusou falha no painel.',th:1},{n:'Bruno',t:'(no celular, lá de cima) Quem mexeu no quadro? Ninguém sai daí.'}],()=>fail('O quadro de força denunciou você. A segurança subiu.','chapter')); return; }
     if(!off[2]){ say([{t:'As câmeras continuam com o LED vermelho piscando. Não adiantou nada. E agora o quadro ficou mexido.',th:1}]); c.forcaOn=1; c.camOff=0; c.forcaFim=performance.now()+20000; return; }
     const both=off[3]; c.forcaOn=1; c.camOff=performance.now()+(both?20000:30000); c.forcaFim=c.camOff; c.fech=both;
     if(both){ ['victor','ti'].forEach(n=>{ if(!SC.c3.doors[n].open){ openDoor('c3',n); (c.fechAbriu=c.fechAbriu||[]).push(n); } }); }
     tone(220,0,.3,'sine',.06); say([{t:both?'Câmeras e fechaduras apagadas. As portas destravam com um clique. Vinte segundos.':'As câmeras apagam uma por uma. Trinta segundos.',th:1},{t:'Depois disso eu preciso estar de volta aqui e religar tudo, senão o Bruno vê o painel piscando lá em cima.',th:1}]); }; }
+function c3Cadeado(){ const c=S.c3; const v=[0,0,0,0];
+  const draw=()=>{ $('cdW').innerHTML=v.map((n,i)=>`<div class="wh"><button data-i="${i}" data-d="1">▲</button><b>${n}</b><button data-i="${i}" data-d="-1">▼</button></div>`).join(''); $('cdW').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; v[i]=(v[i]+ +b.dataset.d+10)%10; tone(1500,0,.03,'square',.03); draw(); }); };
+  panel(`<div class="cd"><h3>Cadeado de senha</h3><p class="bdq">O quadro de força está trancado com um cadeado de quatro números. Na porta, um adesivo da manutenção: "A senha está espalhada pelo andar. Cada post-it guarda um número no lugar certo."</p><div id="cdW" class="whs"></div><p class="kpm" id="cdM">Post-its achados: ${pistaSenha()}</p><button id="cdGo" class="pri">Abrir</button></div>`);
+  draw(); $('cdGo').onclick=()=>{ if(v.join('')===SENHA_F){ c.cadeado=1; tone(523,0,.12,'sine',.08); tone(784,.1,.2,'sine',.08); $('cdM').textContent='Clique. O cadeado abre.'; setTimeout(()=>{ $('ovl')._close(); c3Forca(); },700); }
+    else { tone(196,0,.25,'triangle',.08); $('cdM').textContent='Não abre. Post-its achados: '+pistaSenha(); } }; }
 function c3Religar(){ const c=S.c3; c.forcaOn=0; c.camOff=0; c.camBack=1; tone(440,0,.15,'sine',.06); tone(660,.12,.2,'sine',.06);
   (c.fechAbriu||[]).forEach(n=>{ if(!(n==='victor'&&c.monitor)&&!(n==='ti'&&c.tiOpen))closeDoor('c3',n); }); c.fechAbriu=[];
   say([{t:'Religo os disjuntores na ordem. O LED das câmeras volta a piscar. Ninguém viu nada.',th:1}]); }
@@ -1852,7 +1883,7 @@ function safePad(onOpen){ let code=''; S.safeTries=S.safeTries||0; const worn=ne
     if(k==='⌫'){ code=code.slice(0,-1); draw(); return; }
     if(k==='OK'){ if(code.length<4){ $('kpM').textContent='Faltam dígitos.'; return; }
       if(code==='1403'){ $('kpM').textContent='Clique. A porta do cofre cede.'; tone(523,0,.15,'sine',.1); tone(784,.12,.3,'sine',.1); if(S.safeTries===0)achievement('Quebra-códigos'); S.safeOpen=1; setTimeout(()=>{ $('ovl')._close(); onOpen(); },900); return; }
-      S.safeTries++; code=''; draw(); tone(110,0,.35,'sawtooth',.06+.04*S.safeTries);
+      S.safeTries++; code=''; draw(); tone(150,0,.35,'triangle',.08+.03*S.safeTries);
       if(S.safeTries>=3){ $('kpM').textContent='Errado de novo. Um bipe longo. O cofre travou.'; setTimeout(()=>{ $('ovl')._close(); alarmOn&&alarmOn(); say([{t:'A luz do teclado fica vermelha. Um alarme começa a tocar no andar inteiro.',th:1}],()=>{ alarmOff&&alarmOff(); fail('Três códigos errados. O cofre travou e o alarme chamou a segurança.','chapter'); }); },900); return; }
       $('kpM').textContent=S.safeTries===1?'Errado. A luz pisca vermelho. Restam duas tentativas.':'Errado. Só resta uma tentativa. Melhor ter certeza.'; return; }
     if(code.length<4){ code+=k; draw(); } }); }

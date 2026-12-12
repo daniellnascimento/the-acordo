@@ -239,12 +239,13 @@ function fail(why,kind){ S.state='fail'; S.busy=true; dest=null; pend=null; path
   $('failBtn').onclick=()=>{ f.classList.remove('t','b'); f.classList.add('hide'); document.body.classList.remove('wasted'); S.slowmo=0; failStop(); S.scans={}; if(S.cap===3){ c3Retry(); return; } if(S.cap===4){ c4Retry(); return; } kind==='chapter'?c2Retry():c2RetryDesk(); }; }
 // Trilha própria do "se lascou": a música do jogo abaixa e entra um tema grave e lento, que nem no GTA.
 let FG=null;
-function failTrack(){ if(!A)return; if(mus)mus.gain.setTargetAtTime(.02,A.currentTime,.25); failStop(); const g=A.createGain(); g.gain.value=0; g.gain.setTargetAtTime(.9,A.currentTime,.05); g.connect(MASTER||A.destination); FG=g; const t0=A.currentTime;
-  const o=A.createOscillator(), og=A.createGain(); o.type='sawtooth'; o.frequency.setValueAtTime(220,t0); o.frequency.exponentialRampToValueAtTime(40,t0+2.2); og.gain.setValueAtTime(.1,t0); og.gain.exponentialRampToValueAtTime(.0001,t0+2.4); o.connect(og); og.connect(g); o.start(t0); o.stop(t0+2.5);
-  [[73.4,0],[110,6],[146.8,-6],[174.6,4]].forEach(([f,dt],i)=>{ const d=A.createOscillator(), dg=A.createGain(), lp=A.createBiquadFilter(); d.type='sawtooth'; d.frequency.value=f; d.detune.value=dt; lp.type='lowpass'; lp.frequency.setValueAtTime(200,t0+1.6); lp.frequency.linearRampToValueAtTime(900,t0+7); dg.gain.setValueAtTime(0,t0+1.6); dg.gain.linearRampToValueAtTime(i?.02:.045,t0+3); dg.gain.setValueAtTime(i?.02:.045,t0+9); dg.gain.linearRampToValueAtTime(0,t0+12); d.connect(lp); lp.connect(dg); dg.connect(g); d.start(t0+1.6); d.stop(t0+12.2); });
-  const mel=[[587.3,2.2],[523.3,2.9],[440,3.6],[349.2,4.6],[392,5.6],[293.7,6.6],[349.2,8],[220,9.2]]; mel.forEach(([f,t])=>pnote(f,t,4,.13,g)); [146.8,110].forEach((f,i)=>pnote(f,2.2+i*4.4,6,.1,g));
-  for(let i=0;i<8;i++){ const t=1.8+i*(.9+i*.12); tone(52,t,.3,'sine',.35,g); tone(48,t+.28,.3,'sine',.25,g); }
-  setTimeout(()=>{ if(FG===g)noise(1.4,.18,80,g); },1700); }
+function failTrack(){ if(!A)return; if(mus)mus.gain.setTargetAtTime(.02,A.currentTime,.25); failStop(); const g=A.createGain(); g.gain.value=.9; g.connect(MASTER||A.destination); FG=g; const t0=A.currentTime;
+  // baque grave e limpo (sem ruído)
+  const o=A.createOscillator(), og=A.createGain(); o.type='sine'; o.frequency.setValueAtTime(110,t0); o.frequency.exponentialRampToValueAtTime(38,t0+.5); og.gain.setValueAtTime(.9,t0); og.gain.exponentialRampToValueAtTime(.0001,t0+1.1); o.connect(og); og.connect(g); o.start(t0); o.stop(t0+1.2);
+  // duas notas de erro, descendo
+  [[392,.35],[261.6,.75]].forEach(([f,t])=>{ const e=A.createOscillator(), eg=A.createGain(); e.type='triangle'; e.frequency.value=f; eg.gain.setValueAtTime(0,t0+t); eg.gain.linearRampToValueAtTime(.18,t0+t+.02); eg.gain.exponentialRampToValueAtTime(.0001,t0+t+.9); e.connect(eg); eg.connect(g); e.start(t0+t); e.stop(t0+t+1); });
+  // fundo grave e calmo enquanto a tela de fracasso está aberta
+  [73.4,110].forEach(f=>{ const d=A.createOscillator(), dg=A.createGain(); d.type='sine'; d.frequency.value=f; dg.gain.setValueAtTime(0,t0+1.2); dg.gain.linearRampToValueAtTime(.05,t0+2.5); dg.gain.setValueAtTime(.05,t0+8); dg.gain.linearRampToValueAtTime(0,t0+11); d.connect(dg); dg.connect(g); d.start(t0+1.2); d.stop(t0+11.2); }); }
 function failStop(){ if(FG){ const g=FG; FG=null; g.gain.setTargetAtTime(0,A.currentTime,.4); setTimeout(()=>g.disconnect(),2500); } }
 function c2RetryDesk(){ S.c2.susp=0; S.c2.t=Math.max(20,(S.c2.t||60)-30); const p=NPC2.bianca.g; p.rotation.y=0; caio.g.position.set(.6,0,-3.3); caio.g.rotation.y=0;
   ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; S.busy=false; say([{t:'De volta pro corredor. Perdi tempo. Dessa vez, a Bianca não pode estar na mesa.',th:1}]); }

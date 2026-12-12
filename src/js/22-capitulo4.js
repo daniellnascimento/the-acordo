@@ -37,7 +37,7 @@ function safePad(onOpen){ let code=''; S.safeTries=S.safeTries||0; const worn=ne
     if(k==='⌫'){ code=code.slice(0,-1); draw(); return; }
     if(k==='OK'){ if(code.length<4){ $('kpM').textContent='Faltam dígitos.'; return; }
       if(code==='1403'){ $('kpM').textContent='Clique. A porta do cofre cede.'; tone(523,0,.15,'sine',.1); tone(784,.12,.3,'sine',.1); if(S.safeTries===0)achievement('Quebra-códigos'); S.safeOpen=1; setTimeout(()=>{ $('ovl')._close(); onOpen(); },900); return; }
-      S.safeTries++; code=''; draw(); tone(110,0,.35,'sawtooth',.06+.04*S.safeTries);
+      S.safeTries++; code=''; draw(); tone(150,0,.35,'triangle',.08+.03*S.safeTries);
       if(S.safeTries>=3){ $('kpM').textContent='Errado de novo. Um bipe longo. O cofre travou.'; setTimeout(()=>{ $('ovl')._close(); alarmOn&&alarmOn(); say([{t:'A luz do teclado fica vermelha. Um alarme começa a tocar no andar inteiro.',th:1}],()=>{ alarmOff&&alarmOff(); fail('Três códigos errados. O cofre travou e o alarme chamou a segurança.','chapter'); }); },900); return; }
       $('kpM').textContent=S.safeTries===1?'Errado. A luz pisca vermelho. Restam duas tentativas.':'Errado. Só resta uma tentativa. Melhor ter certeza.'; return; }
     if(code.length<4){ code+=k; draw(); } }); }

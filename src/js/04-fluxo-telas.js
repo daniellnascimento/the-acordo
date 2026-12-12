@@ -92,14 +92,15 @@ function loading(cb,quick){ S.state='load'; S.loadReady=false; const L=$('lart')
   (quick?['k11']:['k1','k2','k8','k9','k12','k5','k10','k3','k4','k11']).map(k=>'art/'+k+'.jpg').forEach(src=>{const im=new Image();im.src=src;if(src.endsWith('k11.jpg'))im.className='grp';L.insertBefore(im,L.firstChild);}); $('load').classList.remove('hide'); $('ldIcon').classList.remove('hide'); showTips(); $('lart').querySelector('.spin').innerHTML='<i></i>Carregando';
   const ims=[...L.querySelectorAll('img')].reverse(); let n=0; const show=()=>{ims.forEach((im,j)=>{ const was=im.classList.contains('on'), now=j===n%ims.length; im.classList.toggle('on',now); if(was&&!now){ im.classList.add('prev'); setTimeout(()=>im.classList.remove('prev'),2000); } }); $('ltip').textContent=TIPS[n%TIPS.length]; n++;};
   show(); const iv=setInterval(show,quick?1200:1400); drone([36.7,55],260,.05);
-  const fin=()=>{ clearInterval(iv); S.loadDone=null; $('ldIcon').classList.add('hide'); hideTips(); const L2=$('load'); L2.style.transition='opacity .5s ease-in-out'; L2.style.opacity=0; setTimeout(()=>{ L2.classList.add('hide'); L2.style.opacity=1; cb(); },500); }; S.loadDone=fin;
+  const fin=()=>{ clearInterval(iv); S.loadDone=null; $('ldIcon').classList.add('hide'); hideTips(); const L2=$('load');
+    try{ cb(); }catch(err){ console.error(err); } try{ R.compile(scene,cam); }catch(_){}
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ L2.style.transition='opacity .5s ease-in-out'; L2.style.opacity=0; setTimeout(()=>{ L2.classList.add('hide'); L2.style.opacity=1; },500); })); }; S.loadDone=fin;
   setTimeout(()=>{ if(S.loadDone===fin)fin(); },quick?1200:4200); }
 
 /* ---------- itens e inventário ---------- */
 const ITEMS={msg:{n:'Mensagem anônima',img:'art/re_msg.jpg',d:'Chegou às 8h41, assim que eu pisei no lounge. Número desconhecido: "Um de vocês já sabia."'},
  ssd:{n:'SSD externo',img:'art/re_ssd.jpg',d:'Estava preso com fita atrás do piano do Bruno. Na fita, uma lua desenhada à caneta. Ainda não dá pra ver o que tem dentro.'},
  cracha:{n:'Crachá do Victor',img:'art/re_cracha.jpg',d:'Achado entre as almofadas do sofá. Última passagem na catraca: 2h14 da madrugada.'},
- chaveF:{n:'Chave do quadro de força',img:'art/re_chave.jpg',d:'Estava colada atrás do extintor, perto do elevador. Abre o cadeado do quadro de força do lado da sala do Victor.'},
  chave:{n:'Chave do armário 3',img:'art/re_chave.jpg',d:'Estava enterrada no vaso do lounge. De quem é o armário 3?'},
  papel:{n:'Papel com 14 · 03',img:'art/re_papel.jpg',d:'Saiu de dentro da tecla desafinada do piano. Catorze de março? Ou uma senha?'},
  bilhete:{n:'Bilhete assinado por B.',img:'art/re_bilhete.jpg',d:'Atrás da foto da festa: "V., não assina a exceção sem falar comigo antes. — B."'}};

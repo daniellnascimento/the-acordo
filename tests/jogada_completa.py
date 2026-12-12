@@ -82,6 +82,8 @@ async def main():
                 await pg.wait_for_timeout(500); await adv()
             await pg.wait_for_timeout(7000)
             await pg.screenshot(path=f'{ROOT}/jg_mapa{n-1}.png')
+            sv = await pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('theacordo.save.')).map(k=>localStorage.getItem(k)).find(v=>JSON.parse(v).cap==%d)" % n)
+            if sv: open(f'{ROOT}/save_cap{n}.json','w').write(sv)
             t0 = time.time(); await pg.click('#bNext')
             for _ in range(80):
                 x = await st()
@@ -173,6 +175,7 @@ async def main():
             if (await st())['map']: break
             await pg.wait_for_timeout(500); await adv()
         save = await pg.evaluate("localStorage.getItem('theacordo.save.1')")
+        open(f'{ROOT}/save_cap3.json','w').write(save)
         nota(f'  save ao fechar o cap 2: {json.loads(save).get("cap")} fresh={json.loads(save).get("fresh")}')
         await pg.reload(); await pg.wait_for_timeout(800)
         await pg.click('#splash'); await pg.wait_for_timeout(900); await pg.evaluate('__t.endTrailer()'); await pg.wait_for_timeout(600)
@@ -221,9 +224,15 @@ async def main():
             await pg.wait_for_timeout(1500); await adv()
             if not await pg.evaluate('__t.S.safeOpen'): problema('cofre não abriu com 1403 no capítulo 3')
         # quadro de força: trancado, chave atrás do extintor, disjuntores D1 a D4 (câmeras e fechaduras), depois religar
-        await usar('forca'); await usar('extintor')
-        if not await pg.evaluate("__t.S.c3.chaveF"): problema('a chave do quadro não estava atrás do extintor')
+        for k in ['pt1', 'pt2', 'pt3', 'pt4']: await usar(k)
         r = await usar('forca')
+        if r == 'ovl':
+            for i, dgt in enumerate([2, 9, 0, 6]):
+                for _ in range(dgt): await pg.click(f'#cdW button[data-i="{i}"][data-d="1"]')
+            await pg.screenshot(path=f'{ROOT}/jg_c3_cadeado.png')
+            await pg.click('#cdGo'); await pg.wait_for_timeout(1400)
+            if not await pg.evaluate("!!__t.S.c3.cadeado"): problema('cadeado do quadro não abriu com 2906')
+            r = 'ovl' if await pg.evaluate("!document.getElementById('ovl').classList.contains('hide')") else 'livre'
         if r == 'ovl':
             for i in [0, 1, 2, 3]:
                 await pg.click(f'#ovlB .sw[data-i="{i}"]'); await pg.wait_for_timeout(150)

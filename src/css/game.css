@@ -536,3 +536,8 @@ body.ov #pauseB{display:none}
 .fc .fcb{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;font-size:13px}
 .fc .fcb .pri{background:#e8358a;border:0;color:#fff;border-radius:8px;padding:10px 14px;font:600 14px "Rethink Sans";cursor:pointer}
 .fc .esq{text-align:left;font:13px/1.6 "Special Elite",monospace;background:#e8e0c8;color:#2a2418;border-radius:4px;padding:8px 12px;margin:8px auto;max-width:360px;transform:rotate(-1deg)}.fc .esq s{opacity:.45}
+
+.cd{max-width:420px;margin:0 auto;text-align:center}.cd .whs{display:flex;gap:12px;justify-content:center;margin:14px 0}
+.cd .wh{display:flex;flex-direction:column;align-items:center;gap:4px}.cd .wh b{font:700 34px "Rethink Sans";width:52px;padding:8px 0;background:#16191f;border:1px solid #555;border-radius:8px}
+.cd .wh button{background:#222;border:1px solid #444;color:#ddd;border-radius:6px;width:52px;padding:8px 0;cursor:pointer}
+.cd .pri{background:#e8358a;border:0;color:#fff;border-radius:8px;padding:12px 26px;font:600 15px "Rethink Sans";cursor:pointer;margin-top:6px}
