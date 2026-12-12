@@ -5,11 +5,12 @@ Object.assign(ITEMS,{
   servidor:{n:'Registros originais',img:'art/re_servidor.jpg',d:'Do servidor secundário da Elisa. Às 3h08 não foi ela: "acesso remoto · dispositivo não cadastrado · rede da Vértice".'},
   eclipse:{n:'Projeto Eclipse',img:'art/re_eclipse.jpg',d:'Dossiê do Victor. A transferência de R$ 8,7 milhões dividida em três autorizações: a exceção do Victor, o acordo do Caio e uma credencial usada às 3h12.'},
   procuracao:{n:'Procuração da Vértice',img:'art/re_procuracao.jpg',d:'Vértice Participações S.A. Assinada por B. Ferraz em 02/02/2026.'}});
-setTimeout(()=>{ ['gravacao','proposta','servidor','eclipse','procuracao'].forEach(k=>{ const im=new Image(); im.src=ITEMS[k].img; ITEM_CACHE.push(im); }); ['cut_monitores','cut_victor','cut_andar7','end_verdade','end_continua','end_cumplice'].forEach(k=>{ const im=new Image(); im.src='art/'+k+'.jpg'; ITEM_CACHE.push(im); }); },4000);
+setTimeout(()=>{ ['gravacao','proposta','servidor','eclipse','procuracao'].forEach(k=>{ const im=new Image(); im.src=ITEMS[k].img; ITEM_CACHE.push(im); }); ['cut_monitores','cut_victor','piano_lado','end_verdade','end_continua','end_cumplice'].forEach(k=>{ const im=new Image(); im.src='art/'+k+'.jpg'; ITEM_CACHE.push(im); }); },4000);
 PIC['Victor']=PIC['Victor']||'art/f_gustavo.jpg'; PIC['Victor (áudio)']=PIC['Victor']; PIC['Victor (vídeo)']=PIC['Victor'];
-const SC={}; let baseHidden=false;
+const SC={}; let baseHidden=false; const LOUNGE_OBJ=[];
+function showLounge(){ LOUNGE_OBJ.forEach(o=>o.visible=true); }
 function enterScene(key,build){
-  if(!baseHidden){ baseHidden=true; sitLara(false); const keep=new Set([caio.g,lara.g,beacon,laraArrow,OF]); extras.forEach(e=>keep.add(e.g)); scene.children.forEach(o=>{ if(!keep.has(o)&&!o.isLight)o.visible=false; }); }
+  if(!baseHidden){ baseHidden=true; sitLara(false); const keep=new Set([caio.g,lara.g,beacon,laraArrow,OF]); extras.forEach(e=>keep.add(e.g)); const glSet=new Set(Object.values(GL)); scene.children.forEach(o=>{ if(!keep.has(o)&&!o.isLight&&o.visible){ o.visible=false; if(!glSet.has(o)&&!(o.userData&&o.userData.hs))LOUNGE_OBJ.push(o); } }); }
   OF.visible=false; for(const k in SC)SC[k].g.visible=false; for(const k in ARROW2)ARROW2[k].visible=false;
   if(!SC[key]){ colliders.length=0; const g=new THREE.Group(); scene.add(g); SC[key]={g,doors:{}}; build(g,SC[key]); SC[key].coll=colliders.slice(); }
   SC[key].g.visible=true; resetColl(key);
@@ -19,9 +20,11 @@ function enterScene(key,build){
 let curScene=null;
 function resetColl(key){ curScene=key; colliders.length=0; SC[key].coll.forEach(c=>{ if(!c.off)colliders.push(c); }); for(const k in HS){ const h=HS[k]; if(h.npc&&h.npc.g.visible){ const p=h.npc.g.position; solid(p.x,p.z,.55,.55,k); } } }
 function openDoor(key,name){ const s=SC[key], d=s.doors[name]; if(!d||d.open)return; d.open=true; d.c.off=true; d.t0=performance.now(); tone(880,0,.08,'square',.05); tone(1320,.09,.12,'square',.05); resetColl(key); }
+// placa com texto na parede (andar, nome da sala)
+function wallSign(P,txt,x,y,z,w,rot,col){ const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d'); g.fillStyle='#0b0d10'; g.fillRect(0,0,512,128); g.font='600 56px "Rethink Sans",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.shadowColor=col||'#00b7ac'; g.shadowBlur=18; g.fillStyle=col||'#7fffe9'; g.fillText(txt,256,66); const t=new THREE.CanvasTexture(c); const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:t})); m.position.set(x,y,z); m.rotation.y=rot||0; P.add(m); return m; }
 function shell(P,floor){ box(W,.2,D,M(floor||0x30333a),0,-.1,0,P); for(let i=-7;i<=7;i+=2)box(.03,.01,D,M(0x26292e),i,.01,0,P); for(let j=-4;j<=4;j+=2)box(W,.01,.03,M(0x26292e),0,.01,j,P);
   box(W,H,.25,M(0x2b2e33),0,H/2,-D/2-.12,P); box(.25,H,D+.25,M(0x34373c),-W/2-.12,H/2,-.12,P); box(W,.12,.28,M(0xe8358a,0xe8358a,.8),0,H-.06,-D/2-.05,P); }
-function deskAt(P,x,z,col){ box(1.8,.06,.8,M(0xe9e6df),x,.76,z,P); [-.82,.82].forEach(dx=>box(.05,.74,.7,alu,x+dx,.37,z,P)); box(.7,.44,.04,M(0x111111),x,1.07,z-.28,P); box(.64,.38,.02,M(0x0f2a33,col||0x00b7ac,.5),x,1.07,z-.25,P); box(.5,.5,.5,M(0x1d1f24),x,.25,z+.75,P); solid(x,z,1.9,.9); }
+function deskAt(P,x,z,col,top){ box(1.8,.06,.8,M(top||0xe9e6df),x,.76,z,P); [-.82,.82].forEach(dx=>box(.05,.74,.7,alu,x+dx,.37,z,P)); box(.7,.44,.04,M(0x111111),x,1.07,z-.28,P); box(.64,.38,.02,M(0x0f2a33,col||0x00b7ac,.5),x,1.07,z-.25,P); box(.5,.5,.5,M(0x1d1f24),x,.25,z+.75,P); solid(x,z,1.9,.9); }
 function glassRoom(P,s,x0,x1,z0,z1,doorX0,doorX1,name){ // vidro no lado leste/oeste interno e na frente (z1), porta deslizante na frente
   const side=x0<0?x1:x0; box(.05,2.4,z1-z0,glassM,side,1.2,(z0+z1)/2,P); box(.08,.08,z1-z0,alu,side,2.42,(z0+z1)/2,P); solid(side,(z0+z1)/2,.12,z1-z0);
   const segA=[x0,doorX0],segB=[doorX1,x1]; [segA,segB].forEach(([a,b])=>{ if(b-a<.05)return; box(b-a,2.4,.05,glassM,(a+b)/2,1.2,z1,P); solid((a+b)/2,z1,b-a,.12); });

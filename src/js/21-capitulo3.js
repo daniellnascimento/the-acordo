@@ -1,5 +1,7 @@
 /* ================= capítulo 3 · O desaparecimento ================= */
-function buildC3(P,s){ shell(P,0x2e3036);
+function buildC3(P,s){ shell(P,0x33262b);
+  box(9,.02,5.4,M(0x3d2a30),0,.02,2.2,P); // carpete do 9º
+  wallSign(P,'9º andar · Founders',-1.6,2.45,-4.9,1.8,0,'#ffb070'); wallSign(P,'Servidor',5.7,2.62,-1.38,1.1,0,'#7fffe9'); wallSign(P,'Coordenação · Victor',-6.5,2.62,-1.38,1.4,0,'#ff9ad0');
   // sala do Victor (fundo, à esquerda)
   glassRoom(P,s,-8,-3.4,-5,-1.4,-5.6,-4.4,'victor');
   box(1.8,.06,.9,M(0x3a2a22),-6.2,.76,-3.7,P); [-.82,.82].forEach(dx=>box(.05,.74,.8,M(0x222222),-6.2+dx,.37,-3.7,P)); solid(-6.2,-3.7,1.9,1,'mesaV');
@@ -13,8 +15,8 @@ function buildC3(P,s){ shell(P,0x2e3036);
   box(.4,.6,.5,M(0x15181c),7.4,.3,-2.3,P); s.srv=box(.3,.2,.02,new THREE.MeshBasicMaterial({color:0x00b7ac}),7.4,.5,-2.04,P); solid(7.4,-2.3,.5,.6,'servidor');
   // monitor de segurança (parede do fundo, centro)
   box(1.4,.9,.08,M(0x111111),0,1.7,-4.93,P); s.mon=box(1.3,.8,.02,M(0x0a1a1a,0x5fffe0,.35),0,1.7,-4.88,P); box(.9,.1,.5,M(0x22262b),0,.75,-4.6,P); box(.9,.75,.06,M(0x22262b),0,.37,-4.4,P); solid(0,-4.6,1,.6,'monitor');
-  // escritório: mesas e mesa da Bianca
-  deskAt(P,-1.6,1.1); deskAt(P,1.8,1.1,0xe8358a); deskAt(P,-1.6,3.4); deskAt(P,5,1.1); deskAt(P,5,3.4);
+  // 9º andar: mesas dos founders
+  deskAt(P,-1.6,1.1,0,0x6b4a32); deskAt(P,1.8,1.1,0xe8358a,0x6b4a32); deskAt(P,-1.6,3.4,0,0x6b4a32); deskAt(P,5,1.1,0,0x5a5048); deskAt(P,5,3.4,0,0x5a5048);
   box(.4,.02,.3,M(0xf2efe8),1.5,.8,1.25,P);
   // porta pro lounge (parede oeste)
   box(.06,2.2,1.4,M(0x1b1d21),-7.95,1.1,2.6,P); box(.03,.2,.8,M(0x0b0d10),-7.9,2.35,2.6,P); box(.02,.12,.6,M(0x00b7ac,0x00b7ac,.9),-7.89,2.35,2.6,P);
@@ -45,8 +47,8 @@ function startCap3(resume,d){ S.cap=3; S.used={}; S.nexting=false; S.c3=S.c3||{}
   addHS('foto',{at:V(-6.9,-3.5),spot:V(-6.7,-2.6),r:1.1,y:1.3,label:'olhar o porta-retrato',on:()=>!!S.c3.monitor&&!S.c3.foto,act:c3Foto},[.4,.5,.3,.9,-6.9,-3.5]);
   addHS('cortica',{at:V(-5.4,-4.9),spot:V(-4.7,-3.9),r:1.4,y:2.5,label:'olhar o quadro de cortiça',on:()=>!!S.c3.monitor,done:()=>!!S.c3.cortica,lvl:'r',act:c3Cortica},[2.4,1.3,.3,1.6,-5.4,-4.9]);
   addHS('cofre',{at:V(-7.45,-2.2),spot:V(-6.6,-2.2),r:1.1,y:1.1,label:'olhar o cofre',on:()=>!!S.c3.monitor,done:()=>!!S.c3.cofre,lvl:'r',act:c3Cofre},[.8,.9,.7,.45,-7.45,-2.2]);
-  addHS('proposta',{at:V(1.5,1.2),spot:V(1.5,2.1),r:1.1,y:1.2,label:S.c3.prop1?'olhar a proposta de novo':'olhar a mesa da Bianca',on:()=>!S.c3.prop2,act:c3Proposta},[1.8,1.1,.8,.6,1.8,1.1]);
-  addHS('lounge',{at:V(-7.9,2.6),spot:V(-7.1,2.6),r:1.1,y:2.4,label:'ir até o piano do lounge',on:()=>!!S.c3.pc&&!S.c3.piano,act:c3Piano},[.3,2.2,1.4,1.1,-7.9,2.6]);
+  addHS('proposta',{at:V(1.5,1.2),spot:V(1.5,2.1),r:1.1,y:1.2,label:S.c3.prop1?'olhar a proposta de novo':'olhar a mesa dos founders',on:()=>!S.c3.prop2,act:c3Proposta},[1.8,1.1,.8,.6,1.8,1.1]);
+  addHS('lounge',{at:V(-7.9,2.6),spot:V(-7.1,2.6),r:1.1,y:2.4,label:'descer até o piano do lounge',on:()=>!!S.c3.pc&&!S.c3.piano,act:c3Piano},[.3,2.2,1.4,1.1,-7.9,2.6]);
   addHS('forca',{at:V(-7.2,-1.3),spot:V(-7.2,-.55),r:1.1,y:1.4,get label(){ return S.c3.forcaOn?'religar o quadro de força':'abrir o quadro de força'; },on:()=>true,done:()=>!S.c3.forcaOn,lvl:'y',act:c3Forca},[.6,.8,.3,1.35,-7.2,-1.3]);
   for(const k in POSTITS){ const p=POSTITS[k]; addHS(k,{at:V(p.at[0],p.at[1]),spot:V(p.sp[0],p.sp[1]),r:1.1,y:1.6,label:'olhar o post-it',on:()=>true,done:()=>true,lvl:'y',act:()=>c3Postit(k)},[.4,.4,.3,1.4,p.at[0],p.at[1]]); }
   addHS('saida',{at:V(-.2,4.85),spot:V(-.2,4.2),r:1.2,y:1.6,label:'ir embora pela porta da frente',on:()=>!!S.c3.ready&&!S.c3.end,act:c3Saida},[1.2,2.2,.3,1.1,-.2,4.85]);
@@ -55,9 +57,9 @@ function startCap3(resume,d){ S.cap=3; S.used={}; S.nexting=false; S.c3=S.c3||{}
   $('chap').textContent='Capítulo 3 · O desaparecimento';
   if(resume){ resumeCommon(); if(d&&d.done){ endCap3(); return; } say([{t:'Você volta de onde parou. O andar está quase vazio.',th:1}]); return; }
   caio.g.position.set(-.2,0,4.3); caio.g.rotation.y=Math.PI; saveGame({done:false});
-  chapterIntro(3,'O desaparecimento',['*Fim de tarde.* A luz fica âmbar. Às 18h metade das lâmpadas apaga, quando o sistema libera o andar pra limpeza.','O Victor sumiu há três dias. *Ninguém diz isso em voz alta.* Mas todo mundo olha pra porta da sala dele.'],
-    ()=>say([{t:'A ala dos fundos. A sala do Victor, trancada. A sala de TI, do outro lado. E aquele monitor de segurança, ligado.',th:1},{n:'Elisa',t:'(baixinho) Caio. Depois a gente conversa. Agora não.'}])); }
-OBJ[5]={get t(){ const c=S.c3||{}; if(c.ready)return 'Sair do escritório pela porta da frente'; if(!c.monitor)return 'Olhar o monitor de segurança'; if(!c.pc||!c.foto)return 'Procurar pistas na sala do Victor'; if(!c.cortica||!c.cofre)return 'Decifrar o quadro e o cofre do Victor'; if(!c.piano)return 'Ir até o piano do lounge'; if(!c.elisa)return 'Conversar com a Elisa'; if(c.stealth&&!c.tiIn)return 'Chegar à sala de TI sem ser visto'; if(c.tiOpen&&c.p3===undefined)return 'Olhar o servidor secundário'; if(S.ssd&&c.d9===undefined)return 'Falar com a Elisa sobre o SSD'; return ''; },
+  chapterIntro(3,'O desaparecimento',['*Fim de tarde, 9º andar.* O andar dos founders: a sala deles, a sala do servidor e, no fundo, a sala do Victor. Às 18h metade das lâmpadas apaga, quando o sistema libera o andar pra limpeza.','O Victor sumiu há três dias. *Ninguém diz isso em voz alta.* Mas todo mundo olha pra porta da sala dele.'],
+    ()=>say([{t:'Subi pela escada. A sala do Victor, trancada. A sala do servidor, do outro lado, que é onde o Bruno fica. E aquele monitor de segurança, ligado.',th:1},{n:'Elisa',t:'(baixinho) Caio. Depois a gente conversa. Agora não.'}])); }
+OBJ[5]={get t(){ const c=S.c3||{}; if(c.ready)return 'Sair do 9º andar pela porta da frente'; if(!c.monitor)return 'Olhar o monitor de segurança'; if(!c.pc||!c.foto)return 'Procurar pistas na sala do Victor'; if(!c.cortica||!c.cofre)return 'Decifrar o quadro e o cofre do Victor'; if(!c.piano)return 'Descer até o piano do lounge, no 8º'; if(!c.elisa)return 'Conversar com a Elisa'; if(c.stealth&&!c.tiIn)return 'Chegar à sala de TI sem ser visto'; if(c.tiOpen&&c.p3===undefined)return 'Olhar o servidor secundário'; if(S.ssd&&c.d9===undefined)return 'Falar com a Elisa sobre o SSD'; return ''; },
   p:()=>{ const c=S.c3||{}; if(c.ready)return HS.saida.at; if(!c.monitor)return HS.monitor.at; if(!c.pc)return HS.pc.at; if(!c.foto)return HS.foto.at; if(!c.cortica)return HS.cortica.at; if(!c.cofre)return HS.cofre.at; if(!c.piano)return HS.lounge.at; if(!c.elisa||(S.ssd&&(c.p3!==undefined||c.elisa===2)&&c.d9===undefined))return raiP.g.position; if(c.tiOpen&&c.p3===undefined)return HS.servidor.at; if(c.stealth)return V(5,-1.4); return caio.g.position; }};
 HINTS[5]='Comece pelo monitor no fundo do escritório. Depois das 18h a sala do Victor abre: tem uma câmera lá dentro, não fique mais de três segundos na mira. Vire os post-its do quadro de cortiça e olhe o teclado do cofre: dá pra tentar o código já, mas são só três tentativas. Chegar perto de sala trancada acende o alerta vermelho: se afaste antes das três estrelas. Na fase das câmeras, espere o cone rosa passar antes de andar.';
 function c3Check(){ setTimeout(()=>{ if(S.state!=='play'||S.cap!==3)return; if(S.busy){ c3Check(); return; } const c=S.c3;
@@ -75,7 +77,7 @@ function c3Saida(){ const c=S.c3; c.end=1; const L=[{t:'Pego a mochila. A cadeir
 const FCIRC=['Luz do andar','Ar','Câmeras','Fechaduras','Alarme'], FSW=[[0,2,3],[1,2,4],[0,1,3],[2,3,4],[0,4,1]];
 function closeDoor(key,name){ const d=SC[key].doors[name]; if(!d||!d.open)return; d.open=false; d.c.off=false; d.mesh.scale.x=1; d.mesh.position.x=d.x; d.lock.material.color.setHex(0xff3355); resetColl(key); }
 // Cadeado de senha do quadro: quatro post-its espalhados pelo andar, cada um com um dígito e a posição dele (estilo GTA)
-const SENHA_F='2906', POSTITS={pt1:{i:0,at:[2.6,-4.85],sp:[2.6,-4.1],onde:'no vidro da caixa do extintor'},pt2:{i:1,at:[-1.1,-4.88],sp:[-1.1,-4.1],onde:'na parede, ao lado do monitor de segurança'},pt3:{i:2,at:[2.3,1.25],sp:[2.3,2.1],onde:'na borda do monitor da Bianca'},pt4:{i:3,at:[-7.92,1.4],sp:[-7.1,1.4],onde:'no batente da porta do lounge'}};
+const SENHA_F='2906', POSTITS={pt1:{i:0,at:[2.6,-4.85],sp:[2.6,-4.1],onde:'no vidro da caixa do extintor'},pt2:{i:1,at:[-1.1,-4.88],sp:[-1.1,-4.1],onde:'na parede, ao lado do monitor de segurança'},pt3:{i:2,at:[2.3,1.25],sp:[2.3,2.1],onde:'na borda do monitor do Ricardo'},pt4:{i:3,at:[-7.92,1.4],sp:[-7.1,1.4],onde:'no batente da porta do lounge'}};
 const pistaSenha=()=>[0,1,2,3].map(i=>(S.c3.senha||{})[i]!==undefined?SENHA_F[i]:'•').join(' ');
 function c3Postit(k){ const p=POSTITS[k], c=S.c3; c.senha=c.senha||{}; const novo=c.senha[p.i]===undefined; c.senha[p.i]=1; tone(1200,0,.06,'sine',.05);
   const mark=[0,1,2,3].map(i=>i===p.i?SENHA_F[i]:'•').join(' ');
@@ -97,11 +99,11 @@ function c3Forca(){ const c=S.c3;
   $('fcGo').onclick=()=>{ const off=FCIRC.map((n,i)=>!st[i]); if(off.every(v=>!v)){ $('ovl')._close(); return; }
     c.forca=1; $('ovl')._close();
     if(off[0]||off[4]){ tone(60,0,.8,'sine',.3); const f=$('flashR'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),600); if(off[0])mood(.05,.05,.05,0x220000);
-      say([{t:off[0]?'O andar inteiro apaga. Só as luzes de emergência.':'Um bipe agudo: o alarme acusou falha no painel.',th:1},{n:'Bruno',t:'(no celular, lá de cima) Quem mexeu no quadro? Ninguém sai daí.'}],()=>fail('O quadro de força denunciou você. A segurança subiu.','chapter')); return; }
+      say([{t:off[0]?'O andar inteiro apaga. Só as luzes de emergência.':'Um bipe agudo: o alarme acusou falha no painel.',th:1},{n:'Bruno',t:'(no celular, lá de baixo) Quem mexeu no quadro? Ninguém sai daí.'}],()=>fail('O quadro de força denunciou você. A segurança subiu.','chapter')); return; }
     if(!off[2]){ say([{t:'As câmeras continuam com o LED vermelho piscando. Não adiantou nada. E agora o quadro ficou mexido.',th:1}]); c.forcaOn=1; c.camOff=0; c.forcaFim=performance.now()+20000; return; }
     const both=off[3]; c.forcaOn=1; c.camOff=performance.now()+(both?20000:30000); c.forcaFim=c.camOff; c.fech=both;
     if(both){ ['victor','ti'].forEach(n=>{ if(!SC.c3.doors[n].open){ openDoor('c3',n); (c.fechAbriu=c.fechAbriu||[]).push(n); } }); }
-    tone(220,0,.3,'sine',.06); say([{t:both?'Câmeras e fechaduras apagadas. As portas destravam com um clique. Vinte segundos.':'As câmeras apagam uma por uma. Trinta segundos.',th:1},{t:'Depois disso eu preciso estar de volta aqui e religar tudo, senão o Bruno vê o painel piscando lá em cima.',th:1}]); }; }
+    tone(220,0,.3,'sine',.06); say([{t:both?'Câmeras e fechaduras apagadas. As portas destravam com um clique. Vinte segundos.':'As câmeras apagam uma por uma. Trinta segundos.',th:1},{t:'Depois disso eu preciso estar de volta aqui e religar tudo, senão o Bruno vê o painel piscando lá embaixo.',th:1}]); }; }
 function c3Cadeado(){ const c=S.c3; const v=[0,0,0,0];
   const draw=()=>{ $('cdW').innerHTML=v.map((n,i)=>`<div class="wh"><button data-i="${i}" data-d="1">▲</button><b>${n}</b><button data-i="${i}" data-d="-1">▼</button></div>`).join(''); $('cdW').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; v[i]=(v[i]+ +b.dataset.d+10)%10; tone(1500,0,.03,'square',.03); draw(); }); };
   panel(`<div class="cd"><h3>Cadeado de senha</h3><p class="bdq">O quadro de força está trancado com um cadeado de quatro números. Na porta, um adesivo da manutenção: "A senha está espalhada pelo andar. Cada post-it guarda um número no lugar certo."</p><div id="cdW" class="whs"></div><p class="kpm" id="cdM">Post-its achados: ${pistaSenha()}</p><button id="cdGo" class="pri">Abrir</button></div>`);
@@ -119,10 +121,10 @@ function c3Pc(){ say([{t:'O computador do Victor. Formatado.',th:1},{t:'Na área
 function c3Foto(){ say([{t:'O Victor no lounge, tocando o piano no aniversário da empresa. Todo mundo em volta, rindo.',th:1},{t:'Até a Bianca. Até o Bruno.',th:1}],()=>{ S.c3.foto=1; c3Msg(); }); }
 function c3Msg(){ if(!(S.c3.pc&&S.c3.foto)||S.c3.msg)return c3Check(); S.c3.msg=1; say([{t:'O celular vibra.',th:1,fx:()=>{tone(220,0,.12,'square',.05);tone(220,.18,.12,'square',.05);}},{n:'Número desconhecido',t:'Ele sempre guardava as coisas no lugar mais barulhento do escritório.'},{t:'A música de sempre. O piano do lounge.',th:1}],c3Check); }
 function c3Piano(){ S.c3.piano=1;
-  if(!S.ssd){ say([{t:'O lounge, vazio. O piano do Bruno no fundo.',th:1},{t:'Ao levantar a tampa, preso com fita entre as cordas: um SSD externo com uma lua desenhada.',th:1},{t:'A música de sempre. Era aqui.',th:1}],()=>pickup('ssd',()=>{ S.ssd=true; c3Audio1(); })); return; }
+  if(!S.ssd){ say([{t:'Desço um andar pela escada. O lounge do 8º, vazio. O piano do Bruno no fundo.',th:1},{t:'Ao levantar a tampa, preso com fita entre as cordas: um SSD externo com uma lua desenhada.',th:1},{t:'A música de sempre. Era aqui.',th:1}],()=>pickup('ssd',()=>{ S.ssd=true; c3Audio1(); })); return; }
   say([{t:'O lounge, vazio. O piano do Bruno, de volta à parede.',th:1},{t:'O SSD já está comigo. Mas agora eu entendo: "a música de sempre" era o piano. O Victor queria que alguém achasse.',th:1},{t:'Na partitura, escrito a lápis no canto: "214".',th:1}],()=>{ S.c3.ramal=1; c3Audio1(); }); }
 function c3Audio1(){ say([{t:'O SSD tem um único arquivo de áudio, protegido. Eu passo pro celular.',th:1}],()=>phoneMsg({from:'Victor Salles',audio:'0:21',partial:true,text:''},()=>say([{t:'Só os primeiros segundos tocam. O resto está trancado.',th:1},{t:'A voz do Victor. Sem fôlego, como se estivesse correndo.',th:1}],c3Check))); }
-function c3Proposta(){ if(!S.c3.prop1){ S.c3.prop1=1; HS.proposta.label='olhar a proposta de novo'; say([{t:'Na mesa da Bianca, uma proposta comercial. L.A. Group, licenças e consultoria. Tudo em ordem.',th:1},{t:'Tudo em ordem demais.',th:1}]); return; }
+function c3Proposta(){ if(!S.c3.prop1){ S.c3.prop1=1; HS.proposta.label='olhar a proposta de novo'; say([{t:'Na mesa dos founders, uma proposta comercial que a Bianca deixou pra aprovação. L.A. Group, licenças e consultoria. Tudo em ordem.',th:1},{t:'Tudo em ordem demais.',th:1}]); return; }
   S.c3.prop2=1; say([{t:'Na margem, escrito a lápis, bem pequeno.',th:1}],()=>pickup('proposta',()=>say([{t:'Letra redonda. Não é a do Victor.',th:1}],()=>achievement('Olhos atentos')))); }
 function c3Elisa(){ const c=S.c3;
   if(c.elisa&&(c.p3!==undefined||c.elisa===2)&&S.ssd&&c.d9===undefined){ c3D9(); return; }
@@ -130,10 +132,10 @@ function c3Elisa(){ const c=S.c3;
   if(!c.piano){ say([{n:'Elisa',t:'Agora não, Caio. Tem gente olhando. Volta quando tiver alguma coisa.'}]); return; }
   if(elisaTrust()<2){ c.elisa=2; say([{n:'Elisa',t:'Eu sei o que você quer perguntar.'},{n:'Elisa',t:'Desculpa, Caio. Hoje eu não confio nem em mim.'},{t:'Ela volta pro monitor. Fosse o que fosse, vai continuar com ela.',th:1}],c3Check); return; }
   c.elisa=1; say([{n:'Elisa',t:'Tem uma coisa que eu não contei pra ninguém. Na sexta, quando vi os registros mexidos, copiei os originais pra um servidor secundário. Ninguém sabe que ele existe.'},{n:'Caio',t:'Nem o Bruno?'},{n:'Elisa',t:'Principalmente o Bruno. Ele quer controle de tudo. Se ele soubesse, já teria apagado. Ou pior, assumido.'},{n:'Elisa',t:'O servidor fica na sala de TI. Meu crachá abre. Mas as câmeras do corredor estão ligadas, e alguém está olhando.'},{t:'Ela desliza o crachá pela mesa.',th:1}],()=>
-    cut('cut_monitores',[{t:'Na sala de monitoramento, dois andares acima.',th:1},{n:'Ricardo',t:'Ele tá indo pra onde?'},{n:'Bruno',t:'(sem piscar) Pra minha sala, parece.'},{n:'Ricardo',t:'Fica de olho nele.'}],()=>{ c.stealth=1; c.seen=c.seen||0; S.c3.tiOpen=0; say([{t:'Três câmeras entre mim e a sala de TI. Quando o cone rosa passa por mim, alguém vê.',th:1},{t:'Esperar a câmera virar. Andar quando ela olhar pro outro lado.',th:1}]); })); }
+    cut('cut_monitores',[{t:'Lá embaixo, no 8º, a sala de reunião. As câmeras do 9º no telão.',th:1},{n:'Ricardo',t:'Ele tá indo pra onde?'},{n:'Bruno',t:'(sem piscar) Pra minha sala, parece.'},{n:'Ricardo',t:'Fica de olho nele.'}],()=>{ c.stealth=1; c.seen=c.seen||0; S.c3.tiOpen=0; say([{t:'Três câmeras entre mim e a sala de TI. Quando o cone rosa passa por mim, alguém vê.',th:1},{t:'Esperar a câmera virar. Andar quando ela olhar pro outro lado.',th:1}]); })); }
 function c3Caught(){ const c=S.c3; c.seen=(c.seen||0)+1; dest=null; path=[]; S.busy=true; tone(1760,0,.12,'square',.08); tone(1760,.2,.12,'square',.08); tone(1320,.4,.2,'square',.08);
   const f=$('flashR'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),500);
-  say([{t:c.seen===1?'A luz vermelha da câmera piscou pra mim. Droga.':c.seen===2?'De novo. Alguém lá em cima viu isso.':'Tanto faz agora. Eles já sabem que eu tô aqui.',th:1}],()=>{ if(c.seen>=3){ c.stealth=0; c3EnterTI(); return; } caio.g.position.set(-.2,0,4.3); }); }
+  say([{t:c.seen===1?'A luz vermelha da câmera piscou pra mim. Droga.':c.seen===2?'De novo. Alguém lá embaixo viu isso.':'Tanto faz agora. Eles já sabem que eu tô aqui.',th:1}],()=>{ if(c.seen>=3){ c.stealth=0; c3EnterTI(); return; } caio.g.position.set(-.2,0,4.3); }); }
 function c3EnterTI(){ S.c3.stealth=0; S.c3.tiIn=1; S.c3.tiOpen=1; openDoor('c3','ti'); if(!S.c3.seen)achievement('Fantasma'); say([{t:'O crachá da Elisa. A porta da TI abre com um bipe que parece alto demais.',th:1}]); }
 function c3Servidor(){ say([{t:'Registros originais de 16/03.',th:1},{t:'Às 3h08, "elisa.martins · alterar permissão" não existe. No lugar: "acesso remoto · dispositivo não cadastrado · rede da Vértice".',th:1}],()=>pickup('servidor',()=>{ S.c3.p3=1;
   ivanP.g.visible=true; ivanP.g.position.set(3.6,0,-.75); ivanP.g.rotation.y=Math.PI*.5; S.c3.bruno=1; resetColl('c3'); tension=true; climax();
@@ -169,14 +171,14 @@ function cap3Frame(now){ const s=SC.c3; if(!s)return; const c=S.c3||{}, st=c.ste
 // Três segundos parado na mira de uma câmera: a segurança sobe e o capítulo recomeça.
 function c3Spotted(){ dest=null; path=[]; tone(1760,0,.12,'square',.08); tone(1760,.2,.12,'square',.08); tone(1320,.4,.2,'square',.08); const f=$('flashR'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),500);
   S.busy=true;
-  // o Bruno já está no andar: vem andando até o Caio. Ainda não desceu: está na sala de monitoramento, dois andares acima, e avisa pelo celular que está descendo
+  // o Bruno já está no andar: vem andando até o Caio. Ainda não subiu: está no 8º, vendo as câmeras na sala de reunião, e avisa pelo celular que está subindo
   if(ivanP.g.visible){ const p=caio.g.position; walkTo2(ivanP,[p.x+.9,p.z+.4],1500,()=>{ ivanP.g.lookAt(p.x,0,p.z); });
     say([{t:'A luz vermelha da câmera fica acesa em cima de mim. Tempo demais.',th:1},{n:'Bruno',t:'(ele vem na minha direção, celular na mão) Eu tô vendo tudo na câmera, Caio. Faz tempo. Parado aí.'}],()=>fail('O Bruno te viu nas câmeras e te pegou.','chapter')); return; }
-  phoneMsg({from:'Bruno',text:'Te vi na câmera. Fica aí que eu tô descendo.'},()=>{ ivanP.g.position.set(.6,0,-4.3); ivanP.g.visible=true; const p=caio.g.position; walkTo2(ivanP,[p.x+.9,p.z+.4],2600,()=>{});
+  phoneMsg({from:'Bruno',text:'Te vi na câmera. Fica aí que eu tô subindo.'},()=>{ ivanP.g.position.set(.6,0,-4.3); ivanP.g.visible=true; const p=caio.g.position; walkTo2(ivanP,[p.x+.9,p.z+.4],2600,()=>{});
     say([{t:'A luz vermelha da câmera fica acesa em cima de mim. Tempo demais.',th:1},{t:'O elevador apita. É ele.',th:1},{n:'Bruno',t:'Boa noite, Caio. Procurando alguma coisa?'}],()=>fail('A câmera te filmou por tempo demais e o Bruno desceu pra te pegar.','chapter')); }); }
 let SNAP3=null;
 function c3Retry(){ const s=SC.c3; for(const n in s.doors){ const d=s.doors[n]; d.open=false; d.c.off=false; d.mesh.scale.x=1; d.mesh.position.x=d.x; d.lock.material.color.setHex(0xff3355); } resetColl('c3');
-  if(SNAP3){ INV.length=0; SNAP3.INV.forEach(k=>INV.push(k)); S.integ=SNAP3.integ; S.ssd=SNAP3.ssd; } S.c3={}; S.used={}; S.safeTries=0; S.safeOpen=0; setHeat(0); mood(.55,.45,.5,0xffa060); S.obj=5; HS.proposta.label='olhar a mesa da Bianca';
+  if(SNAP3){ INV.length=0; SNAP3.INV.forEach(k=>INV.push(k)); S.integ=SNAP3.integ; S.ssd=SNAP3.ssd; } S.c3={}; S.used={}; S.safeTries=0; S.safeOpen=0; setHeat(0); mood(.55,.45,.5,0xffa060); S.obj=5; HS.proposta.label='olhar a mesa dos founders';
   raiP.g.visible=true; raiP.g.position.set(-.2,0,3.2); raiP.g.rotation.y=Math.PI; ivanP.g.visible=false; caio.g.position.set(-.2,0,4.3); caio.g.rotation.y=Math.PI;
   ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; S.busy=false; saveGame({done:false});
   say([{t:'Fim de tarde de novo. Mesmo andar, segunda chance.',th:1},{t:'As câmeras não perdoam: no máximo dois, três segundos na mira. Andar quando elas olharem pro outro lado.',th:1}]); }

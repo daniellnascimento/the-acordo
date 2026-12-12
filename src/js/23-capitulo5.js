@@ -1,38 +1,41 @@
 /* ================= capítulo 5 · A última decisão ================= */
-function buildC5(P,s){ shell(P,0x26282c);
-  // seis salas ao longo da parede do fundo, 701 a 706
-  s.rooms=[]; for(let i=0;i<6;i++){ const x0=-8+i*2.65, x1=x0+2.65, cx=(x0+x1)/2, n=701+i; s.rooms.push({n,cx});
-    if(i>0){ box(.12,2.4,2.4,M(0x3a3d42),x0,1.2,-3.8,P); solid(x0,-3.8,.15,2.4); }
-    box(.85,1.1,.1,M(0x3a3d42),x0+.43,.55,-2.6,P); box(.85,1.1,.1,M(0x3a3d42),x1-.43,.55,-2.6,P); box(2.65,1.3,.04,new THREE.MeshStandardMaterial({color:0x9fb7c0,transparent:true,opacity:.18}),cx,1.75,-2.6,P); solid(x0+.43,-2.6,.86,.15); solid(x1-.43,-2.6,.86,.15);
-    const door=box(.95,2.2,.06,M(0x4a4e55),cx,1.1,-2.58,P); solid(cx,-2.6,.95,.15,'porta'+n); s.doors['p'+n]={mesh:door,lock:box(.01,.01,.01,new THREE.MeshBasicMaterial({color:0}),cx,0,-2.6,P),c:colliders[colliders.length-1],x:cx,w:.95,open:false};
-    box(.36,.14,.02,M(0xdcd6c8),cx+.75,1.7,-2.54,P);
-    if(n===704){ box(1.6,.06,.8,M(0x3a2a22),cx,.76,-4.2,P); solid(cx,-4.2,1.7,.9,'mesa704'); box(.6,.4,.04,M(0x111111),cx,1.02,-4.5,P); s.scr=box(.56,.36,.02,M(0x0a0c10,0x00b7ac,.6),cx,1.02,-4.47,P); s.scr.material=s.scr.material.clone(); box(.5,.12,.35,M(0x8a5a2a),cx-.3,.85,-4.05,P); const l=new THREE.PointLight(0x00b7ac,6,0,1); l.position.set(cx,1.6,-4); P.add(l); s.l704=l; }
-    else { box(1.6,.8,.8,new THREE.MeshStandardMaterial({color:0xcfd6da,transparent:true,opacity:.55}),cx,.4,-4.2,P); } }
-  // mesas cobertas de plástico e cadeiras empilhadas
-  for(const [x,z] of [[-5.5,.4],[-2,.4],[1.5,.4],[5,.4],[-5.5,2.9],[1.5,2.9]]){ box(1.8,.82,.9,new THREE.MeshStandardMaterial({color:0xdfe6ea,transparent:true,opacity:.5,roughness:.3}),x,.41,z,P); solid(x,z,1.9,1); }
-  for(const [x,z] of [[-2,3],[5,3.1]]){ for(let k=0;k<5;k++)box(.5,.08,.5,M(0x1d1f24),x,.45+k*.16,z,P); solid(x,z,.6,.6); }
-  // escada de emergência e placa de saída
-  box(1.2,2.2,.06,M(0x2e3d33),-7,1.1,4.95,P); box(.5,.18,.04,new THREE.MeshBasicMaterial({color:0x2aff7a}),-7,2.4,4.9,P); const g=new THREE.PointLight(0x2aff7a,5,0,1); g.position.set(-7,2.2,4.4); P.add(g);
-  box(.06,1.8,3,M(0x0a1220,0x1a2a40,.4),7.95,1.6,1.5,P); // janela com a cidade
-}
-function startCap5(resume,d){ S.cap=5; S.used={}; S.nexting=false; S.c5=S.c5||{}; const s=enterScene('c5',buildC5); mood(.2,.14,.06,0x6070a0); S.obj=7;
+// Madrugada, de volta ao 8º andar: o lounge onde tudo começou. O Victor escondeu a pasta dos seis no banco do piano.
+function buildC5(P,s){
+  LOUNGE_COLL.forEach(c=>colliders.push(c));
+  // TV do lounge, na parede do fundo entre o piano e o elevador
+  box(1.7,1,.08,M(0x0d0e11),1.9,1.75,-4.92,P); s.scr=box(1.6,.9,.02,M(0x05070a,0x00b7ac,.05),1.9,1.75,-4.87,P); s.scr.material=s.scr.material.clone();
+  // banco do piano com cadeado de três números
+  s.lock=box(.12,.14,.06,M(0xc9a03a,0x302000,.4),-3,.5,-3.62,P); }
+function startCap5(resume,d){ S.cap=5; S.used={}; S.nexting=false; S.c5=S.c5||{}; const s=enterScene('c5',buildC5); showLounge(); mood(.2,.14,.06,0x6070a0); S.obj=7;
   if(!FLASH){ FLASH=new THREE.SpotLight(0xfff0d8,70,10,.6,.5,1); scene.add(FLASH); scene.add(FLASH.target); }
-  biaP.g.visible=!!S.c5.bianca; if(S.c5.open)openDoor('c5','p704');
-  npcHS('bianca',biaP,'falar com a Bianca',()=>{},0,.9,()=>false);
-  s.rooms.forEach(r=>addHS('d'+r.n,{at:V(r.cx,-2.6),spot:V(r.cx,-1.8),r:1,y:2.3,label:r.n===704&&S.c5.open?'entrar na 704':'olhar a porta '+r.n,on:()=>!(r.n===704&&S.c5.open),glint:false,act:()=>c5Door(r.n)},[1,2.2,.3,1.1,r.cx,-2.6]));
-  addHS('pasta',{at:V(s.rooms[3].cx-.3,-4.05),spot:V(s.rooms[3].cx,-3.1),r:1.2,y:1.3,label:'abrir a pasta sanfonada',on:()=>!!S.c5.open&&!S.c5.video,act:c5Pasta},[.6,.4,.5,.9,s.rooms[3].cx-.3,-4.05]);
+  biaP.g.visible=!!S.c5.bianca&&S.c5.d12===undefined; if(biaP.g.visible)biaP.g.position.set(.8,0,-2.4);
+  if(S.c5.video)s.scr.material.emissiveIntensity=1.2;
+  npcHS('bianca',biaP,'falar com a Bianca',()=>c5Confronto(),0,.9,()=>biaP.g.visible&&!!S.c5.bianca&&S.c5.conf===undefined);
+  addHS('quadro5',{at:V(-7.9,0),spot:V(-7,0),r:1.3,y:2.7,label:'olhar o quadro de avisos',on:()=>!S.c5.quadro,act:c5Quadro},[.6,2,5.6,1.6,-7.9,0]);
+  addHS('banco',{at:V(-3,-3.62),spot:V(-3,-2.8),r:1.2,y:1,label:'olhar o banco do piano',on:()=>!S.c5.open,act:c5Banco},[1.4,1,.7,.5,-3,-3.62]);
+  addHS('pasta',{at:V(-3,-3.62),spot:V(-3,-2.8),r:1.2,y:1,label:'abrir a pasta sanfonada',on:()=>!!S.c5.open&&!S.c5.video,act:c5Pasta},[1.4,1,.7,.5,-3,-3.62]);
   resetColl('c5'); $('chap').textContent='Capítulo 5 · A última decisão';
-  if(resume){ resumeCommon(); say([{t:'Você volta de onde parou. Só a chuva e a luz verde da saída.',th:1}]); return; }
-  caio.g.position.set(-7,0,4.1); caio.g.rotation.y=Math.PI*.75; saveGame({done:false});
-  chapterIntro(5,'A última decisão',['*Madrugada.* A escada de emergência desce ao 7º andar, desocupado há meses.','Só a luz verde da saída e a chuva na janela. *Sala 704.* Alguém deixou a luz acesa.'],
-    ()=>cut('cut_andar7',[{t:'Mesas cobertas de plástico. Cadeiras empilhadas. Ninguém trabalha aqui há meses...',th:1},{t:'Mas tem um monitor ligado. Em alguma dessas salas.',th:1}])); }
-OBJ[7]={get t(){ const c=S.c5||{}; if(!c.open)return 'Encontrar a sala 704 no escuro'; if(!c.video)return 'Ler a pasta dos seis ('+Object.keys(c.tabs||{}).length+'/6)'; return ''; },
-  p:()=>{ const s=SC.c5, c=S.c5||{}; if(!c.open)return c.hint?V(s.rooms[3].cx,-2.6):caio.g.position; return HS.pasta.at; }};
-HINTS[7]='Ande com a lanterna perto das portas pra ler os números. A 704 é a quarta a partir da escada.';
-function c5Door(n){ const c=S.c5; c.tried=c.tried||{}; c.tried[n]=1;
-  if(n!==704){ const txt={701:'701. Trancada. Etiqueta: "arquivo morto".',702:'702. Trancada. Pelo vidro, só cadeiras empilhadas.',703:'703. Trancada. Alguém arrancou a placa e escreveu o número à caneta.',705:'705. Trancada. Cheiro de tinta velha.',706:'706. Trancada. Uma poça de água embaixo da porta.'}[n];
-    say([{t:txt,th:1,fx:()=>tone(140,0,.15,'square',.06)}],()=>{ if(Object.keys(c.tried).length>=3&&!c.hint){ c.hint=1; say([{t:'A luz do monitor vaza por baixo de uma das portas. Mais pro meio.',th:1}]); } }); return; }
-  if(!c.open){ c.open=1; openDoor('c5','p704'); HS.d704.label='entrar na 704'; say([{t:'704. A porta está destrancada. Lá dentro, uma mesa, uma cadeira, um monitor aceso.',th:1},{t:'Sobre a mesa, uma pasta sanfonada com seis abas coloridas.',th:1}]); } }
+  if(resume){ resumeCommon(); say([{t:'Você volta de onde parou. O lounge no escuro, só a luz da cidade.',th:1}]); return; }
+  caio.g.position.set(6,0,-3.7); caio.g.rotation.y=Math.PI*.9; saveGame({done:false});
+  chapterIntro(5,'A última decisão',['*Três da manhã.* O elevador abre no 8º andar. O lounge onde tudo começou.','O piano do Bruno no escuro. *A música de sempre.* Foi aqui que o Victor deixou a primeira pista. E é aqui que ele deixou a última.'],
+    ()=>cut('piano_lado',[{t:'O mesmo sofá, as mesmas almofadas. De noite, tudo parece outra sala.',th:1},{t:'O Victor sempre voltava pro piano. Se ele guardou alguma coisa, foi perto dele.',th:1}])); }
+OBJ[7]={get t(){ const c=S.c5||{}; if(!c.open)return 'Descobrir o que o Victor deixou no lounge'; if(!c.video)return 'Ler a pasta dos seis ('+Object.keys(c.tabs||{}).length+'/6)'; if(c.bianca&&c.conf===undefined)return 'Confrontar a Bianca'; return ''; },
+  p:()=>{ const c=S.c5||{}; if(!c.open)return HS.banco.at; if(!c.video)return HS.pasta.at; if(c.bianca&&biaP.g.visible)return biaP.g.position; return caio.g.position; }};
+HINTS[7]='O banco do piano tem um cadeado de três números. Pense no horário em que o Victor passou o crachá pela última vez, e no número escrito a lápis na partitura.';
+function c5Quadro(){ S.c5.quadro=1; say([{t:'No quadro de avisos, uma partitura nova presa com tachinha. Letra de quem escreve música.',th:1},{t:'"Não assina sem falar comigo." A mesma letra do bilhete assinado por B.',th:1},{t:'Eu achei que o B. era da Bianca. Não era. Quem tentou parar o Victor foi o Bruno.',th:1,fx:()=>tone(330,0,.6,'sine',.06)}]); }
+function c5Banco(){ const c=S.c5; c.tries=c.tries||0; const v=[0,0,0];
+  const draw=()=>{ $('cdW').innerHTML=v.map((n,i)=>`<div class="wh"><button data-i="${i}" data-d="1">▲</button><b>${n}</b><button data-i="${i}" data-d="-1">▼</button></div>`).join(''); $('cdW').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; v[i]=(v[i]+ +b.dataset.d+10)%10; tone(1500,0,.03,'square',.03); draw(); }); };
+  panel(`<div class="cd"><h3>Banco do piano</h3><p class="bdq">O assento do banco abre como uma tampa, mas está preso com um cadeado de três números. Gravado no metal, bem pequeno: "a hora em que eu saí".</p><div id="cdW" class="whs"></div><p class="kpm" id="cdM">${c.tries?'Ainda não.':'Três números.'}</p><button id="cdGo" class="pri">Abrir</button></div>`);
+  draw(); $('cdGo').onclick=()=>{ if(v.join('')==='214'){ c.open=1; tone(523,0,.12,'sine',.08); tone(784,.1,.2,'sine',.08); $('cdM').textContent='Clique.'; SC.c5.lock.visible=false;
+      setTimeout(()=>{ $('ovl')._close(); say([{t:'Duas e catorze. A última vez que o crachá dele passou na catraca. E o número na partitura.',th:1},{t:'Dentro do banco, embaixo das partituras velhas: uma pasta sanfonada com seis abas coloridas.',th:1}]); },700); }
+    else { c.tries++; tone(196,0,.25,'triangle',.08); $('cdM').textContent=c.tries>=2?'Não abre. A hora em que ele saiu... o crachá dele dizia a hora.':'Não abre.'; } }; }
+function c5Confronto(){ const c=S.c5; if(c.conf!==undefined)return;
+  const opts=INV.filter(k=>ITEMS[k]).map(k=>({t:ITEMS[k].n,k}));
+  say([{n:'Bianca',t:'Você não tem nada, Caio. Tem papel, tem palpite e tem um áudio que se apagou.'},{t:'Ela está esperando eu piscar. Eu preciso mostrar uma coisa que ela não consiga explicar.',th:1}],()=>
+    decide('O que mostrar pra Bianca?',opts.slice(0,6),i=>{ const k=opts[i].k; const forte=['procuracao','gravacao','servidor','eclipse'].includes(k); c.conf=k;
+      if(forte){ integ(1); const fala={procuracao:'A procuração da Vértice. Assinada por B. Ferraz, em fevereiro.',gravacao:'A câmera 03. Sexta, 21h46. A manga do seu blazer.',servidor:'Os registros originais. Às 3h08 o acesso veio da rede da Vértice.',eclipse:'O dossiê do Victor. Três autorizações. A terceira credencial é sua.'}[k];
+        say([{t:fala,th:1},{t:'Pela primeira vez ela não tem uma resposta pronta. Ela olha pro elevador.',th:1},{n:'Bianca',t:'Então você vai fazer o quê? Me entregar e se entregar junto?'}],()=>c5Decision(provas())); }
+      else { integ(-1); say([{n:'Bianca',t:'(ela ri) Isso? Isso não prova nada, Caio.'},{t:'Ela tem razão. Mostrei a coisa errada.',th:1}],()=>c5Decision(provas())); } })); }
 const TABS={Caio:'Assinou sem ler. Confia rápido demais. Mas foi o único que eu sabia que iria até o fim.',Lara:'Viu primeiro. Teve medo de falar. Medo não é culpa.',Bianca:'Procuração da Vértice. E-mail para a Nina. Câmera 03. Ela não fez sozinha, mas foi ela quem começou.',Nina:'Apagou o que mandaram apagar. Guardou o print. Faria de novo, por instinto.',Victor:'Aprovei uma exceção sem perguntar quem pediu. Esse é o meu erro.',Elisa:'Guardou os originais. Não contou a ninguém. Fez certo, do jeito errado.'};
 function c5Pasta(){ const c=S.c5; c.tabs=c.tabs||{};
   const html=()=>`<div class="tabs6"><img src="art/re_pasta6.jpg" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:8px;margin-bottom:10px"><h3>A pasta dos seis</h3><div class="tb">${Object.keys(TABS).map(n=>`<button data-n="${n}" class="${c.tabs[n]?'rd':''}">${n}</button>`).join('')}</div><p id="tabT" class="tabt">Cada aba tem um nome. Escolha uma.</p></div>`;
@@ -40,11 +43,11 @@ function c5Pasta(){ const c=S.c5; c.tabs=c.tabs||{};
   const bind=()=>$('ovlB').querySelectorAll('.tb button').forEach(b=>b.onclick=()=>{ click(); const n=b.dataset.n; c.tabs[n]=1; b.classList.add('rd'); const t=$('tabT'); t.textContent=''; let i=0; const full='"'+TABS[n]+'"'; clearInterval(t._i); t._i=setInterval(()=>{ t.textContent=full.slice(0,++i); if(i%2)key(); if(i>=full.length)clearInterval(t._i); },22); });
   bind(); }
 function c5Video(){ S.c5.video=1; const s=SC.c5; s.scr.material.emissiveIntensity=1.4;
-  cut('cut_victor',[{t:'O monitor liga sozinho.',th:1,fx:()=>{ noise(.5,.12,1200); if(mus)mus.gain.setTargetAtTime(.05,A.currentTime,.5); }},{n:'Victor (vídeo)',t:'Caio. Se você chegou aqui, você já sabe mais do que deveria.'},{n:'Victor (vídeo)',t:'Eu descobri o acordo na quinta. Na sexta, na reunião, entendi que não dava pra confiar em ninguém daquela sala. Nem em mim.'},{n:'Victor (vídeo)',t:'Sumi pra proteger o Eclipse e pra ver quem ia correr atrás dele. Fui eu que mandei as mensagens. Desculpa ter te usado.'},{n:'Victor (vídeo)',t:'O que fazer com as provas agora é com você. Eu já escolhi errado uma vez.'},{t:'O vídeo corta antes de ele terminar a frase.',th:1,fx:()=>{ noise(.3,.2,1500); if(mus)mus.gain.setTargetAtTime(.26,A.currentTime,1); }}],c5Bianca); }
+  cut('cut_victor',[{t:'A TV do lounge liga sozinha.',th:1,fx:()=>{ noise(.5,.12,1200); if(mus)mus.gain.setTargetAtTime(.05,A.currentTime,.5); }},{n:'Victor (vídeo)',t:'Caio. Se você chegou aqui, você já sabe mais do que deveria.'},{n:'Victor (vídeo)',t:'Eu descobri o acordo na quinta. Na sexta, na reunião, entendi que não dava pra confiar em ninguém daquela sala. Nem em mim.'},{n:'Victor (vídeo)',t:'Sumi pra proteger o Eclipse e pra ver quem ia correr atrás dele. Fui eu que mandei as mensagens. Desculpa ter te usado.'},{n:'Victor (vídeo)',t:'O que fazer com as provas agora é com você. Eu já escolhi errado uma vez.'},{t:'O vídeo corta antes de ele terminar a frase.',th:1,fx:()=>{ noise(.3,.2,1500); if(mus)mus.gain.setTargetAtTime(.26,A.currentTime,1); }}],c5Bianca); }
 function c5Bianca(){ const P=provas();
-  if(!P.P1){ say([{t:'A Bianca não aparece. Só o barulho da chuva.',th:1}],()=>c5Decision(P)); return; }
-  S.c5.bianca=1; biaP.g.visible=true; biaP.g.position.set(-7,0,4.2); walkTo(biaP,SC.c5.rooms[3].cx-.6,-1.3,3000,()=>{ biaP.g.rotation.y=Math.PI; });
-  say([{t:'A porta da escada bate.',th:1,fx:()=>tone(80,0,.5,'square',.15)},{t:'A Bianca entra, molhada de chuva.',th:1},{n:'Bianca',t:'Eu sabia que você ia vir. Você é igual a ele. Teimoso.'},{n:'Bianca',t:'Escuta antes de fazer besteira. Ninguém perdeu nada que vá fazer falta. A empresa tem seguro, o investidor tem dinheiro.'},{n:'Bianca',t:'E você assinou o acordo, Caio. Se eu caio, você cai junto.'}],()=>c5Decision(P)); }
+  if(!P.P1){ say([{t:'Ninguém aparece. Só o zumbido da geladeira e as luzes da cidade.',th:1}],()=>c5Decision(P)); return; }
+  S.c5.bianca=1; biaP.g.visible=true; biaP.g.position.set(6,0,-4.2); walkTo(biaP,.8,-2.4,3000,()=>{ biaP.g.rotation.y=-Math.PI/2; resetColl('c5'); });
+  say([{t:'O elevador apita. Às três da manhã, alguém subiu.',th:1,fx:()=>tone(880,0,.15,'sine',.08)},{t:'A Bianca sai do elevador, o blazer caramelo molhado de chuva.',th:1},{n:'Bianca',t:'Eu sabia que você ia vir. Você é igual a ele. Teimoso.'},{n:'Bianca',t:'Ninguém perdeu nada que vá fazer falta. A empresa tem seguro, o investidor tem dinheiro. E você assinou o acordo, Caio. Se eu caio, você cai junto.'}],()=>c5Confronto()); }
 function c5Decision(P){ const opts=[{t:'Entregar tudo às autoridades'},{t:'Guardar as provas e encerrar o caso'}]; if(P.P1)opts.push({t:'Ouvir a proposta da Bianca'});
   decide('O que fazer com as provas?',opts,i=>{ S.c5.d12=i;
     if(i===0){ integ(2); say([{t:'Chega de acordo.',th:1}],()=>ending(P.n>=3?'verdade':'continua')); }
@@ -52,4 +55,4 @@ function c5Decision(P){ const opts=[{t:'Entregar tudo às autoridades'},{t:'Guar
     else say([{n:'Bianca',t:'Trinta por cento. Ninguém investiga uma transferência que ninguém denuncia. Amanhã às nove você diz ao Ricardo que foi um erro de sistema. O resto eu resolvo.'},{n:'Bianca',t:'E daqui pra frente, quando a gente precisar de uma assinatura, é a sua.'}],()=>
       decide('A proposta',[{t:'Aceitar'},{t:'Recusar: "Eu não sou você."'}],j=>{ S.c5.d13=j;
         if(j===0){ integ(-3); say([{n:'Bianca',t:'Bem-vindo ao acordo.'}],()=>ending('cumplice')); }
-        else { integ(1); walkTo(biaP,-7,4.2,2600,()=>{ biaP.g.visible=false; }); say([{n:'Bianca',t:'(ela recua até a escada) Você vai se arrepender disso.'}],()=>ending(P.n>=3?'verdade':'continua')); } })); }); }
+        else { integ(1); walkTo(biaP,6,-4.2,2600,()=>{ biaP.g.visible=false; }); say([{n:'Bianca',t:'(ela volta pro elevador) Você vai se arrepender disso.'}],()=>ending(P.n>=3?'verdade':'continua')); } })); }); }

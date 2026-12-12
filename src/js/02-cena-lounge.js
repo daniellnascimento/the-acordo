@@ -130,3 +130,5 @@ cv.addEventListener('touchmove',e=>{ if(S.state!=='play'||e.touches.length!==2||
 cv.addEventListener('touchend',()=>{ pinch0=0; });
 cv.addEventListener('wheel',e=>{ if(S.state!=='play')return; e.preventDefault(); ZOOM=Math.min(1.25,Math.max(.55,ZOOM*(1+Math.sign(e.deltaY)*.08))); resize(); },{passive:false});
 function camFollow(){ const p=caio.g.position, k=PORTRAIT?1:Math.max(0,Math.min(1,(1-ZOOM)/.45)); const tx=p.x*k, tz=(p.z*k)+(-.5)*(1-k); camT.x+=(tx-camT.x)*.08; camT.z+=(tz-camT.z)*.08; cam.position.copy(camT).add(CAMOFF); cam.lookAt(camT); }
+const LOUNGE_COLL=colliders.filter(c=>c.n!=='lara'); // o lounge volta no capítulo 5
+wallSign(scene,'8º andar · Lounge',-.4,2.45,-D/2+.1,1.5,0,'#ff9ad0');

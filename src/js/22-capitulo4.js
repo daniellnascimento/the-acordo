@@ -10,7 +10,7 @@ function startCap4(resume,d){ S.cap=4; S.used={}; S.nexting=false; S.c4=S.c4||{}
   resetColl('c3'); $('chap').textContent='Capítulo 4 · O acordo';
   if(resume){ resumeCommon(); if(d&&d.done){ endCap4(); return; } say([{t:'Você volta de onde parou. O escritório dorme.',th:1}]); return; }
   caio.g.position.set(-4.9,0,-.4); caio.g.rotation.y=Math.PI; SNAP4={INV:INV.slice(),integ:S.integ,safeTries:S.safeTries||0,safeOpen:S.safeOpen||0}; saveGame({done:false});
-  chapterIntro(4,'O acordo',['*Noite.* O escritório quase vazio, iluminado pelo neon do letreiro e pelos monitores.','Na sala do Victor, um quadro de cortiça. *Oito rostos.* E um cofre que não abre com pressa.'],
+  chapterIntro(4,'O acordo',['*Noite, 9º andar.* O andar dos founders quase vazio, iluminado pelo neon do letreiro e pelos monitores.','Na sala do Victor, um quadro de cortiça. *Oito rostos.* E um cofre que não abre com pressa.'],
     ()=>say([{t:'Seis pessoas na reunião. Dois sócios que aparecem sempre na hora errada. E uma pergunta: quem autorizou?',th:1}])); }
 OBJ[6]={get t(){ const c=S.c4||{}; if(!c.quadro)return 'Olhar o quadro de pistas'; if(!c.open)return 'Abrir o cofre do Victor'; if(!c.read)return 'Ler o Projeto Eclipse'; if(c.d10===undefined)return 'Esperar'; if(c.d11===undefined)return 'Voltar ao quadro e apontar o culpado'; return ''; },
   p:()=>{ const c=S.c4||{}; if(!c.quadro)return HS.quadro.at; if(!c.open)return HS.cofre.at; if(!c.read)return HS.pasta.at; if(c.d10===undefined&&biaP.g.visible)return biaP.g.position; return HS.quadro.at; }};
@@ -21,8 +21,8 @@ function c4Quadro(){ const pin=S.c4.d10!==undefined&&S.c4.d11===undefined; S.c4.
   panel(boardHTML(pin),()=>{ if(!pin&&!S.c4.qsaid){ S.c4.qsaid=1; say([{t:'Linhas vermelhas pra todo lado. Ainda falta uma peça. Ela tá naquele cofre.',th:1}]); } });
   if(pin)$('ovlB').querySelectorAll('.face.can').forEach(b=>b.onclick=()=>{ click(); const n=b.dataset.n; $('ovl')._close(); c4Accuse(n); }); }
 function c4Accuse(n){ S.c4.d11=n; tone(196,0,.6,'triangle',.12); tone(147,.1,.8,'triangle',.1);
-  if(n==='Bianca')say([{t:'A procuração, o cartão sem endereço, a DM pra Nina, o blazer na câmera. Tudo leva a ela.',th:1},{t:'A última página do Eclipse se solta do fundo da pasta: "7º andar, sala 704. Venha sozinho."',th:1}],c4End);
-  else { integ(-1); say([{t:'Não fecha. Tem peça sobrando.',th:1},{t:'Duas da manhã. O celular vibra.',th:1,fx:()=>{tone(220,0,.12,'square',.05);tone(220,.18,.12,'square',.05);}},{n:'Número desconhecido',t:'7º andar. Sala 704. Antes que seja tarde.'}],c4End); } }
+  if(n==='Bianca')say([{t:'A procuração, o cartão sem endereço, a DM pra Nina, o blazer na câmera. Tudo leva a ela.',th:1},{t:'A última página do Eclipse se solta do fundo da pasta: "8º andar, lounge. Três da manhã. Onde a música começou."',th:1}],c4End);
+  else { integ(-1); say([{t:'Não fecha. Tem peça sobrando.',th:1},{t:'Duas da manhã. O celular vibra.',th:1,fx:()=>{tone(220,0,.12,'square',.05);tone(220,.18,.12,'square',.05);}},{n:'Número desconhecido',t:'Lounge do 8º. Três da manhã. Onde a música começou.'}],c4End); } }
 let SNAP4=null;
 function c4Retry(){ if(SNAP4){ INV.length=0; SNAP4.INV.forEach(k=>INV.push(k)); S.integ=SNAP4.integ; S.safeOpen=SNAP4.safeOpen; } S.safeTries=0; S.c4={}; S.used={}; biaP.g.visible=false; mood(.25,.22,.12,0x8090ff);
   caio.g.position.set(-4.9,0,-.4); caio.g.rotation.y=Math.PI; ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; S.busy=false; saveGame({done:false});
@@ -69,7 +69,7 @@ function endCap4(){ const c=S.c4; const acc=c.d11;
   const N={o:{x:90,y:215,t:'Sala do Victor',on:1},q:{x:290,y:120,t:'Quebra-códigos',on:c.tries===0},q2:{x:290,y:310,t:'Abriu o cofre',on:c.tries>0},
     ma:{x:490,y:120,t:'Recusou a Bianca',on:c.d10===1},mb:{x:490,y:310,t:'Mostrou a pasta',on:c.d10===0},
     ab:{x:690,y:60,t:'Apontou a Bianca',on:acc==='Bianca'},ar:{x:690,y:165,t:'Apontou o Bruno',on:acc==='Bruno'},ae:{x:690,y:270,t:'Apontou a Elisa',on:acc==='Elisa'},ac:{x:690,y:375,t:'Apontou a si mesmo',on:acc==='Caio'},
-    s:{x:890,y:215,t:'Sala 704',on:1}};
+    s:{x:890,y:215,t:'Lounge do 8º',on:1}};
   const Q=c.tries===0?'q':'q2', Mm=c.d10===1?'ma':'mb', Ak={Bianca:'ab',Bruno:'ar',Elisa:'ae',Caio:'ac'}[acc]||'ab';
   const E=[['o','q',Q==='q'],['o','q2',Q==='q2']]; ['q','q2'].forEach(a=>['ma','mb'].forEach(b=>E.push([a,b,a===Q&&b===Mm]))); ['ma','mb'].forEach(a=>['ab','ar','ae','ac'].forEach(b=>E.push([a,b,a===Mm&&b===Ak]))); ['ab','ar','ae','ac'].forEach(a=>E.push([a,'s',a===Ak]));
   chapMap(4,'O acordo',N,E,'s',provas().P1?'Suas ações te trouxeram até aqui. A procuração está com você.':'Suas ações te trouxeram até aqui. Falta uma peça que talvez não volte.'); }

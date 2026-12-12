@@ -293,8 +293,14 @@ async def main():
         if START <= 5:
             # ---------- capítulo 5 ----------
             await (proximo_capitulo(5) if START < 5 else asyncio.sleep(0))
-            for d in ['d701', 'd702', 'd703', 'd704']:
-                await usar(d)
+            await usar('quadro5')
+            r = await usar('banco')
+            if r == 'ovl':
+                for i, dgt in enumerate([2, 1, 4]):
+                    for _ in range(dgt): await pg.click(f'#cdW button[data-i="{i}"][data-d="1"]')
+                await pg.click('#cdGo'); await pg.wait_for_timeout(1200)
+                if not await pg.evaluate("!!__t.S.c5.open"): problema('banco do piano não abriu com 214')
+                await adv()
             r = await usar('pasta')
             if r == 'ovl':
                 for n in ['Caio', 'Lara', 'Bianca', 'Nina', 'Victor', 'Elisa']:

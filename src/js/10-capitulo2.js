@@ -32,6 +32,7 @@ function buildOffice(){ if(officeBuilt)return; officeBuilt=true; const P=OF;
   { const c=document.createElement('canvas'); c.width=256; c.height=96; const g=c.getContext('2d'); g.fillStyle='#0c8a3e'; g.fillRect(0,0,256,96); g.fillStyle='#eafff1'; g.font='bold 40px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('Saída',150,50);
     g.strokeStyle='#eafff1'; g.lineWidth=7; g.beginPath(); g.arc(44,26,8,0,7); g.stroke(); g.beginPath(); g.moveTo(42,36); g.lineTo(36,60); g.lineTo(52,82); g.moveTo(38,56); g.lineTo(22,80); g.moveTo(40,42); g.lineTo(58,50); g.moveTo(40,42); g.lineTo(24,48); g.stroke();
     const t=new THREE.CanvasTexture(c); const s=new THREE.Mesh(new THREE.PlaneGeometry(.75,.28),new THREE.MeshBasicMaterial({map:t})); s.position.set(-1,2.45,-D/2+.1); P.add(s); const gl=new THREE.PointLight(0x2aff8a,2.5,3,1.5); gl.position.set(-1,2.3,-D/2+.5); P.add(gl); }
+  wallSign(P,'8º andar · Vendas',3.2,2.45,-D/2+.1,1.6,0,'#7fffe9');
   // impressora
   box(.9,.9,.7,M(0xe4e4e2),-2.6,.45,-4.4,P); box(.9,.08,.7,M(0x2a2d32),-2.6,.94,-4.4,P); box(.5,.02,.3,M(0xffffff),-2.6,.99,-4.2,P); solid(-2.6,-4.4,1,.8,'impressora');
   // corredor dos fundos (fundo, à direita), parede de vidro com leitor de crachá
