@@ -97,7 +97,7 @@ async def main():
             return r
 
         await pg.click('#splash'); await pg.wait_for_timeout(900); await pg.evaluate('__t.endTrailer()'); await pg.wait_for_timeout(600)
-        if START > 1:
+        if START > 1 and False:
             await pg.click('#bTest'); await pg.wait_for_timeout(400); await pg.click(f'#saves .slot:nth-child({START})'); t0 = time.time()
             for _ in range(80):
                 x = await st()
