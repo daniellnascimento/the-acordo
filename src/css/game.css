@@ -549,3 +549,4 @@ body.ov #pauseB{display:none}
   #load .left p{display:none}
   #trailer .art{background-position:65% center}
 }
+#intro.beta{background:#000}#intro.beta::before,#intro.beta::after{display:none}#intro.beta #type{background:none;border-color:transparent;box-shadow:none;overflow-wrap:anywhere}
