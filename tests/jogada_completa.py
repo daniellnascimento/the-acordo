@@ -22,6 +22,7 @@ def nota(msg):
 def problema(msg):
     print('!! ' + msg, flush=True); PROBLEMAS.append(msg)
 
+VISTO = set()
 async def main():
     srv = subprocess.Popen(['python3', '-m', 'http.server', str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
@@ -54,6 +55,7 @@ async def main():
                         q = await pg.inner_text('#dQ'); nota(f'   decisão: {q} -> opção {min(escolha, len(bs)-1)+1}')
                         await bs[min(escolha, len(bs)-1)].click(); await pg.wait_for_timeout(1500); continue
                 if x['ph']:
+                    if await pg.evaluate("!!document.querySelector('#phone .bb.vn')"): VISTO.add('audio_no_celular')
                     await pg.wait_for_timeout(700); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500); continue
                 if x['pk'] or x['dlg'] or x['s'] in ('intro', 'cut'):
                     await pg.keyboard.press('Enter'); await pg.wait_for_timeout(120); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(160); continue
@@ -104,7 +106,39 @@ async def main():
         if not viu_celular: problema('abertura sem o celular')
         if 'msg' not in await pg.evaluate('__t.INVx'): problema('mensagem anônima não entrou no inventário')
         await pg.screenshot(path=f'{ROOT}/jg_lounge.png')
-        await usar('lara'); await usar('coffee'); await usar('marks')
+        # arranhões visíveis desde o começo
+        if not await pg.evaluate('__t.SC!==undefined'): pass
+        # foto e função no diálogo
+        await usar('lara')
+        # modo análise: duas vezes por capítulo, a terceira é negada
+        for i in range(3):
+            await pg.keyboard.press(' '); await pg.wait_for_timeout(700)
+            sc = await pg.evaluate("[document.body.classList.contains('scan'), document.querySelectorAll('#scanL i.r,#scanL i.y,#scanL i.b').length, [...document.querySelectorAll('#scanL i')].filter(d=>d.style.display!=='none').map(d=>d.className).join(',')]")
+            nota(f'  análise {i+1}: ativa={sc[0]} pontos={sc[1]} ({sc[2]})')
+            if i == 0: await pg.screenshot(path=f'{ROOT}/jg_analise.png')
+            if i < 2 and not sc[0]: problema(f'análise {i+1} não ligou')
+            if i == 2 and sc[0]: problema('terceira análise não deveria ligar')
+            await pg.wait_for_timeout(3700)
+        # clicar no chão da cozinha: anda até lá, não trava
+        await pg.evaluate("()=>{__t.caio.g.position.set(2,0,0.5)}"); await pg.wait_for_timeout(300)
+        xy = await pg.evaluate("(()=>{const v=new __t.caio.g.position.constructor(4.5,0,0.3).project(__t.cam);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]})()")
+        await pg.mouse.click(xy[0], xy[1]); await pg.wait_for_timeout(2600)
+        pos = await pg.evaluate("[__t.caio.g.position.x,__t.caio.g.position.z,__t.S.busy]")
+        nota(f'  clique no chão da cozinha: Caio em ({pos[0]:.1f},{pos[1]:.1f}), ocupado={pos[2]}')
+        if abs(pos[0]-4.5) > .6 or abs(pos[1]-0.3) > .6: problema(f'clique no chão da cozinha não levou o Caio até lá: {pos}')
+        await adv()
+        xy = await pg.evaluate("(()=>{const v=new __t.caio.g.position.constructor(4.4,1.05,2.4).project(__t.cam);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]})()")
+        await pg.mouse.click(xy[0], xy[1]); await pg.wait_for_timeout(2200)
+        dl = await pg.evaluate("!document.getElementById('dlg').classList.contains('hide')")
+        nota(f'  tocar no balcão da cozinha abriu a interação: {dl}')
+        if not dl: problema('tocar no balcão da cozinha não interagiu')
+        await adv()
+        await pg.mouse.click(xy[0], xy[1]); await pg.wait_for_timeout(1200)
+        dl = await pg.evaluate("!document.getElementById('dlg').classList.contains('hide')")
+        nota(f'  tocar de novo, já parado no balcão, interagiu: {dl}')
+        if not dl: problema('parado em cima do ponto, o toque não interagiu (travado)')
+        await adv()
+        await usar('coffee'); await usar('marks')
         for h in ['arranhoes', 'fresta', 'fresta']:
             await pg.click(f'#sscene .hs[data-h="{h}"]', force=True); await pg.wait_for_timeout(300)
         await adv()
@@ -115,11 +149,17 @@ async def main():
         # ---------- capítulo 2 ----------
         await proximo_capitulo(2)
         await pg.screenshot(path=f'{ROOT}/jg_c2.png')
-        await usar('alarme', 0); await pg.wait_for_timeout(3600)
-        if await pg.evaluate("__t.NPC2.bianca.g.visible&&!(__t.S.c2.awayUntil>performance.now())"): problema('alarme não tirou a Bianca da mesa')
+        t_ini = await pg.evaluate('__t.S.c2.t'); nota(f'  relógio dos sócios: {t_ini:.0f}s')
+        await usar('alarme', 0); await pg.wait_for_timeout(1500)
+        r = await pg.evaluate("(__t.act('nina'), !document.getElementById('dlg').classList.contains('hide'))")
+        if r: problema('depois do alarme ainda dá pra puxar conversa com a Nina')
+        await pg.wait_for_timeout(5500)
+        vis = await pg.evaluate("['bianca','nina','elisa'].map(k=>__t.NPC2[k].g.visible)")
+        nota(f'  depois do alarme, visíveis (bianca, nina, elisa): {vis}'); await pg.screenshot(path=f'{ROOT}/jg_c2_alarme.png')
+        if any(vis): problema('alguém não saiu pela porta de emergência')
         await usar('cartao'); await usar('impressora')
-        p = await pg.evaluate('__t.c2pistas()'); nota(f'  pistas: {p}')
-        await pg.wait_for_timeout(26000); await adv()
+        p = await pg.evaluate('__t.c2pistas()'); t2 = await pg.evaluate('__t.S.c2.t'); nota(f'  pistas: {p}, relógio: {t2:.0f}s')
+        await pg.wait_for_timeout(18000); await adv()
         for k in ['mesa', 'lara', 'bianca', 'nina', 'elisa']:
             r = await usar(k, 1 if k == 'nina' else 0)
             if r == 'map': break
@@ -155,7 +195,16 @@ async def main():
         z = await pg.evaluate("__t.caio.g.position.z"); nota(f'  depois do alerta, Caio em z={z:.1f}')
         if z > -3.0: problema('Caio não foi tirado da zona restrita')
         await usar('monitor', 1); await usar('pc')
-        await usar('foto'); await usar('lounge'); await usar('cofre')
+        await usar('foto')
+        r = await usar('cortica')
+        if r == 'ovl':
+            for i in [2, 3, 0]:
+                await pg.click(f'#ovlB .pn[data-i="{i}"]'); await pg.wait_for_timeout(200)
+            await pg.screenshot(path=f'{ROOT}/jg_c3_cortica.png'); await pg.click('#ovlX'); await pg.wait_for_timeout(300); await adv()
+        r = await usar('cofre')
+        if r == 'ovl':
+            await pg.screenshot(path=f'{ROOT}/jg_c3_cofre.png'); await pg.click('#ovlX'); await pg.wait_for_timeout(300); await adv()
+        await usar('lounge')
         await usar('elisa')
         stealth = await pg.evaluate('__t.S.c3.stealth')
         nota(f'  fase das câmeras: {bool(stealth)}')
@@ -206,6 +255,8 @@ async def main():
                 elif x['dlg'] or x['ph']: await pg.keyboard.press('Enter')
             except Exception: pass
             await pg.wait_for_timeout(400)
+        nota(f'  áudio do Victor apareceu no celular: {"audio_no_celular" in VISTO}')
+        if 'audio_no_celular' not in VISTO: problema('áudio do Victor não apareceu no celular')
         nota(f'== final: {pg.url.split("/")[-1]} {await pg.evaluate("localStorage.getItem(`theacordo.final`)")}')
         if 'fim.html' not in pg.url: problema('não chegou na tela de créditos')
         await pg.wait_for_timeout(1500); await pg.screenshot(path=f'{ROOT}/jg_fim.png')

@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 {
 const $=id=>document.getElementById(id);
-const PIC={Caio:'art/f_lucas.jpg',Lara:'art/f_luanna.jpg',Victor:'art/f_gustavo.jpg',Bruno:'art/f_ivan.jpg',Ricardo:'art/f_danilo.jpg',Bianca:'art/f_beatriz.jpg',Nina:'art/f_julia.jpg',Elisa:'art/f_raissa.jpg'};
+const PIC={Caio:'art/av_caio.jpg',Lara:'art/av_lara.jpg',Victor:'art/av_victor.jpg',Bruno:'art/av_bruno.jpg',Ricardo:'art/av_ricardo.jpg',Bianca:'art/av_bianca.jpg',Nina:'art/av_nina.jpg',Elisa:'art/av_elisa.jpg'};
+// função de cada um, aparece entre parênteses no nome durante a conversa
+const ROLE={Caio:'Parcerias',Lara:'SDR',Bianca:'Closer',Nina:'Analista de marketing',Victor:'Coordenador de vendas',Elisa:'RevOps',Bruno:'Cofundador e CTO',Ricardo:'CEO e fundador'};
+const who=n=>{ if(!n)return ''; const m=n.match(/^(\S+)(?: \((.+)\))?$/); if(!m||!ROLE[m[1]])return n; return m[1]+' ('+ROLE[m[1]]+(m[2]?' · '+m[2]:'')+')'; };
 const S={talked:false,ssd:false,busy:false,integ:0,choice:null,slow:false,state:'splash',obj:0,idle:0};
 const OBJ=[{t:'Falar com a Lara',p:()=>lara.g.position},{t:'Procurar pistas pelo lounge',p:()=>S.marks?pianoSpot:HS.marks.at},{t:'Sair pelo elevador',p:()=>HS.exit.at},{t:'',p:null}];
 
@@ -39,6 +42,8 @@ let lastClue=0; const clue=()=>{ if(!A)return; loadPista(); const n=A.currentTim
 const up=()=>{tone(523,0,.25,'triangle',.15,sfx,1046);tone(784,.08,.4,'sine',.08);};
 const down=()=>{tone(220,0,.5,'sawtooth',.12,sfx,90);noise(.2,.08,400);};
 const tick=()=>tone(1800,0,.03,'square',.06);
+// "whoosh" curto com brilho: toca quando aparece Integridade, Item encontrado ou uma conquista
+const sting=()=>{ if(!A)return; noise(.35,.05,2500); tone(1318.5,.05,.5,'sine',.05); tone(1975.5,.12,.6,'sine',.035); };
 function drone(freqs,cut,vol){ return freqs.map((f,i)=>{const o=A.createOscillator(),g=A.createGain(),l=A.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;o.detune.value=i*9;l.type='lowpass';l.frequency.value=cut;g.gain.value=vol;o.connect(l);l.connect(g);g.connect(mus);o.start();return{o,g};}); }
 let menuT=null;
 const PH=[[[220,0],[261.6,1.1],[246.9,2.2],[164.8,3.3],[174.6,4.8]],[[220,0],[329.6,1.1],[293.7,2.2],[261.6,3.3],[246.9,4.4]],[[174.6,0],[220,1.1],[261.6,2.2],[246.9,3.6],[207.7,4.8]]]; let pianoT=null, phI=0;
@@ -51,4 +56,4 @@ let opAud=null, opG=null;
 function stopOpening(){ if(!opAud||opAud.paused)return; opG.gain.setTargetAtTime(0,A.currentTime,.25); const a=opAud; setTimeout(()=>{ a.pause(); opG.gain.setTargetAtTime(1,A.currentTime,.01); },1200); }
 function stopMenu(){ clearTimeout(menuT); clearTimeout(pianoT); menuNodes.forEach(n=>{n.g.gain.setTargetAtTime(0,A.currentTime,.4);n.o.stop(A.currentTime+2);}); menuNodes=[]; }
 function gameMusic(){ drone([55,82.4,110],380,.045); const pl=()=>{ if(!tension){ if(S.ssd||S.marks){ const r=[220,207.7,174.6,164.8][Math.floor(Math.random()*4)]; pnote(r,0,4,.07); pnote(r*1.059,.05,4,.04); } else if(Math.random()<.7) pianoPhrase(.065); } setTimeout(pl,9000+Math.random()*5000); }; setTimeout(pl,4000);
-  const loop=()=>{ const late=S.ssd||S.marks; if(S.state!=='intro'&&S.state!=='piano'){ const tgt=tension?.6:late?.36:.24; mus.gain.setTargetAtTime(tgt,A.currentTime,1.6); } if(late&&!S.lateOn){S.lateOn=1; drone([110,116.5],900,.018);} const f=tension?73.4:late?61.7:55; tone(f,0,.35,'sine',tension?.35:.22,mus); tone(f*2,0,.12,'square',.025,mus); if(tension&&Math.random()<.5)noise(.08,.05,6000,mus); if(late&&Math.random()<.18)tone(1318+Math.random()*300,0,1.8,'sine',.015,mus); setTimeout(loop,(tension?pulseRate*.55:late?.43:.6)*1000); }; loop(); }
+  const loop=()=>{ const late=S.ssd||S.marks; if(S.state!=='intro'&&S.state!=='piano'&&S.state!=='fail'){ const tgt=tension?.6:late?.36:.24; mus.gain.setTargetAtTime(tgt,A.currentTime,1.6); } if(late&&!S.lateOn){S.lateOn=1; drone([110,116.5],900,.018);} const f=tension?73.4:late?61.7:55; tone(f,0,.35,'sine',tension?.35:.22,mus); tone(f*2,0,.12,'square',.025,mus); if(tension&&Math.random()<.5)noise(.08,.05,6000,mus); if(late&&Math.random()<.18)tone(1318+Math.random()*300,0,1.8,'sine',.015,mus); setTimeout(loop,(tension?pulseRate*.55:late?.43:.6)*1000); }; loop(); }

@@ -176,6 +176,26 @@ body.blur #c{filter:blur(7px) brightness(.55)}
 
 #invB{position:fixed;right:18px;bottom:18px;display:flex;align-items:center;gap:8px;background:#0b0d10d8;border:1px solid #ffffff30;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;z-index:4}
 #invB.pulse{animation:pulse 1s 3}
+#scanB{position:fixed;right:18px;bottom:64px;display:flex;align-items:center;gap:8px;background:#0b0d10d8;border:1px solid #ffffff30;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;z-index:4;user-select:none}
+#scanB .d{display:flex;gap:4px}#scanB .d i{width:8px;height:8px;border-radius:50%;border:1px solid #ffffff70}#scanB .d i.on{background:#ff5fa8;border-color:#ff5fa8;box-shadow:0 0 8px #e8358a}
+#scanB.off{opacity:.45}#scanB.no{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+body.ov #scanB{display:none}
+body.scan #c{filter:grayscale(1) contrast(1.15) brightness(.75);transition:filter .35s}
+#c{transition:filter .5s}
+#scanL{position:fixed;inset:0;pointer-events:none;z-index:6}
+#scanL i{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;animation:scp 1s ease-in-out infinite}
+#scanL i.r{background:#ff2a3c;box-shadow:0 0 0 4px #ff2a3c44,0 0 22px #ff2a3c}
+#scanL i.y{background:#ffd23a;box-shadow:0 0 0 4px #ffd23a44,0 0 22px #ffd23a}
+#scanL i.b{background:#2f8cff;box-shadow:0 0 0 4px #2f8cff44,0 0 22px #2f8cff}
+@keyframes scp{50%{transform:scale(1.35)}}
+.cork{max-width:640px;margin:0 auto;text-align:center}
+.cork .notes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:#7a5a36;border-radius:10px;padding:18px;box-shadow:inset 0 0 30px #00000080}
+.cork .pn{aspect-ratio:1;border:0;border-radius:3px;background:#e8e0c8;transform:rotate(var(--r));cursor:pointer;font:15px/1.3 "Special Elite",monospace;color:#2a2418;padding:8px;box-shadow:0 4px 10px #00000070;position:relative}
+.cork .pn span{opacity:0;transition:opacity .3s}.cork .pn:before{content:'';position:absolute;top:-5px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#e8358a;box-shadow:0 2px 3px #0008}
+.cork .pn:not(.on){background:#cfc6ad}.cork .pn.on{background:#fff6a8}.cork .pn.on span{opacity:1}
+@media(max-width:600px){.cork .notes{grid-template-columns:repeat(2,1fr)}.cork .pn{font-size:13px}}
+.keys .wk{cursor:default}.keys .wk.worn{background:#2a2418;color:#f2e6c8;box-shadow:inset 0 0 14px #c8a86a88;text-shadow:0 0 6px #c8a86a}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #00b7ac60;border-color:#00b7ac}}
 #inv{background:#000000c0;z-index:15}
 #pick{background:#111;padding:0;display:block;z-index:20;cursor:pointer}
@@ -232,6 +252,16 @@ body.wasted #c{transition:filter 2.6s ease-out,transform 6s ease-out;filter:gray
 @keyframes pls{50%{opacity:.4}}
 #phone .chat{position:absolute;inset:0;background:#0d0e12;opacity:0;transition:opacity .4s;color:#fff;display:flex;flex-direction:column}
 #phone .chat.on{opacity:1}
+#phone .bb.vn{display:flex;align-items:center;gap:10px;min-width:210px}
+#phone .bb.vn .pl{width:30px;height:30px;border-radius:50%;background:#00b7ac;flex:none;position:relative}
+#phone .bb.vn .pl:after{content:'';position:absolute;left:11px;top:8px;border:7px solid transparent;border-left:11px solid #fff;border-right:0}
+#phone .bb.vn.play .pl:after{left:9px;top:9px;width:4px;height:12px;border:0;border-left:4px solid #fff;border-right:4px solid #fff;box-sizing:content-box}
+#phone .bb.vn .wv{display:flex;align-items:center;gap:2px;flex:1}
+#phone .bb.vn .wv b{width:3px;border-radius:2px;background:#ffffff8c}
+#phone .bb.vn.play .wv b{animation:vnw .6s ease-in-out infinite alternate}
+#phone .bb.vn.play .wv b:nth-child(odd){animation-delay:.2s}
+@keyframes vnw{to{transform:scaleY(.4);background:#00b7ac}}
+#phone .bb.vn em{font:12px "Rethink Sans";font-style:normal;opacity:.7}
 #phone .chat header{padding:46px 16px 12px;border-bottom:1px solid #ffffff14;display:flex;align-items:center;gap:10px;font:600 15px "Rethink Sans"}
 #phone .chat header i{width:34px;height:34px;border-radius:50%;background:#2a2d33;display:flex;align-items:center;justify-content:center;font-style:normal;color:#888}
 #phone .chat .body{flex:1;padding:18px 14px;display:flex;flex-direction:column;gap:6px}

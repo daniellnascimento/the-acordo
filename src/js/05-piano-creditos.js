@@ -1,24 +1,25 @@
 /* ---------- minigame do piano ---------- */
-const NOTES=[261.6,293.7,329.6,349.2,392,440,493.9,523.3], BAD=-1, SHARPS=[277.2,311.1,370,415.3,466.2], SPOS=[0,1,3,4,5], BADB=2; let badHits=0;
-(function buildKeys(){ const k=$('keys'); k.innerHTML=NOTES.map((f,i)=>`<div class="w" data-i="${i}">${'asdfghjk'[i]}</div>`).join('')+SPOS.map((i,j)=>`<div class="b" data-b="${j}" style="left:${(i+1)*12.5-3.5}%"><span>${'wetyu'[j]}</span></div>`).join('')+'<div class="paper" id="kPaper"></div>';
+// Teclado de duas oitavas (dó 4 ao dó 6), afinação temperada de verdade: dá pra tocar uma música.
+const NOTE=n=>261.626*Math.pow(2,n/12), WSEMI=[0,2,4,5,7,9,11], BSEMI=[1,3,6,8,10], BAFTER=[0,1,3,4,5];
+const NOTES=[...[0,1].flatMap(o=>WSEMI.map(s=>NOTE(o*12+s))),NOTE(24)], SHARPS=[0,1].flatMap(o=>BSEMI.map(s=>NOTE(o*12+s)));
+const WKEYS='zxcvbnmqwertyui', BKEYS='sdghj23567', BADB=2; let badHits=0; // BADB: fá sustenido da primeira oitava
+(function buildKeys(){ const k=$('keys'), ww=100/NOTES.length; k.innerHTML=NOTES.map((f,i)=>`<div class="w" data-i="${i}">${WKEYS[i]}</div>`).join('')+SHARPS.map((f,j)=>{ const wi=Math.floor(j/5)*7+BAFTER[j%5]; return `<div class="b" data-b="${j}" style="left:${((wi+1)*ww-ww*.32).toFixed(2)}%;width:${(ww*.64).toFixed(2)}%"><span>${BKEYS[j]}</span></div>`; }).join('')+'<div class="paper" id="kPaper"></div>';
   k.onpointerdown=e=>{const b=e.target.closest('.b'); if(b){pbkey(+b.dataset.b);return;} const w=e.target.closest('.w'); if(w)pkey(+w.dataset.i);}; })();
-function pbkey(j){ const b=$('keys').querySelector(`.b[data-b="${j}"]`); if(b.classList.contains('out'))return; b.classList.add('down'); setTimeout(()=>b.classList.remove('down'),180); const f=SHARPS[j];
+function pbkey(j){ const b=$('keys').querySelector(`.b[data-b="${j}"]`); if(!b||b.classList.contains('out'))return; b.classList.add('down'); setTimeout(()=>b.classList.remove('down'),180); const f=SHARPS[j];
   if(j===BADB&&!S.bonus){ badHits++; pianoKey(f*1.04,true);
     if(badHits===1){ $('pmsg').textContent='Essa tecla preta soa estranha. E está meio solta.'; }
     else if(badHits===2){ $('pmsg').textContent='Ela balança no lugar. Dá pra puxar.'; b.classList.add('loose'); noise(.15,.05,900); }
-    else { b.classList.remove('loose'); b.classList.add('out'); noise(.35,.07,500); tone(140,0,.18,'square',.05); const p=$('kPaper'); p.style.left=b.style.left; $('pmsg').textContent='A tecla sai na sua mão. Você vira ela...';
-      setTimeout(()=>{ p.classList.add('on'); clue(); $('pmsg').innerHTML='Colado embaixo da tecla, um papel dobrado.'; },900); setTimeout(()=>bonusClue(),2300); }
+    else { b.classList.remove('loose'); b.classList.add('out'); noise(.35,.07,500); tone(140,0,.18,'square',.05); const p=$('kPaper'); p.style.left=b.style.left; p.style.width=b.style.width; $('pmsg').textContent='A tecla sai na sua mão. Você vira ela...';
+      setTimeout(()=>{ p.classList.add('on'); $('pmsg').innerHTML='Colado embaixo da tecla, um papel dobrado.'; },900); setTimeout(()=>bonusClue(),2300); }
     return; }
   pianoKey(f,false); }
  let pnBuf=null;
 function loadPiano(){ if(pnBuf!==null||!A)return; pnBuf=0; fetchBin('piano_nota.mp3').then(ab=>A.decodeAudioData(ab)).then(b=>pnBuf=b).catch(()=>pnBuf=null); }
-function pianoKey(f,detune){ loadPiano(); if(!pnBuf){ pnote(f,0,1.6,.14); return; } const hi=f>=420, base=hi?524.9:293.4, off=hi?2.3:0;
+// a amostra tem duas notas gravadas: ré 4 (294,7 Hz, no começo) e dó 5 (525,7 Hz, a partir de 2,3 s), medidas no próprio arquivo
+function pianoKey(f,detune){ loadPiano(); if(!pnBuf){ pnote(f,0,1.6,.14); return; } const hi=f>=405, base=hi?525.7:294.7, off=hi?2.3:0;
   const play=(rate,vol)=>{ const s=A.createBufferSource(); s.buffer=pnBuf; s.playbackRate.value=rate; const g=A.createGain(); g.gain.value=vol; s.connect(g); g.connect(sfx); s.start(0,off,2.25); };
   play(f/base,.9); if(detune){ play(f/base*1.03,.5); play(f/base*.985,.35); } }
-function pkey(i){ const w=$('keys').children[i]; w.classList.add('down'); setTimeout(()=>w.classList.remove('down'),180);
-  let f=NOTES[i]; if(i===BAD){ badHits++; pianoKey(f*1.04,true);
-    if(!S.bonus){ $('pmsg').textContent=badHits===1?'Essa tecla soa estranha.':badHits===2?'De novo. Tem alguma coisa travando ela por dentro.':''; if(badHits>=3)bonusClue(); } return; }
-  pianoKey(f,false); }
+function pkey(i){ const w=$('keys').children[i]; if(!w)return; w.classList.add('down'); setTimeout(()=>w.classList.remove('down'),180); pianoKey(NOTES[i],false); }
 const PH_TXT={foto:()=>'Uma foto da cidade à noite. Atrás do vidro, um adesivo pequeno: <b>L.A. Group · Kickoff 2025</b>.',
   caneca:()=>'Café ainda morno. Alguém esteve aqui faz pouco tempo.',
   partitura:()=>'Uma partitura aberta. Uma nota está circulada a lápis, com força: <b>fá sustenido</b>. Uma tecla preta.',
@@ -38,7 +39,7 @@ function closeSide(then){ $('pside').classList.add('hide'); document.body.classL
 $('sscene').onclick=e=>{ const t=e.target.closest('.hs'); if(!t)return; const k=t.dataset.h; const s=PS_TXT[k](); if(s)$('smsg').innerHTML=s; t.classList.add('seen'); if(k==='fresta'&&S.gap&&!S.ssd)noise(.5,.05,150); };
 $('sExit').onclick=()=>closeSide();
 function bonusClue(){ S.bonus=true; setTimeout(()=>$('kPaper').classList.remove('on'),300); pickup('papel'); $('pmsg').innerHTML='Embaixo da tecla preta, um papel dobrado e colado. Só um número, escrito à mão: <b style="color:var(--pink)">14 · 03</b>. Catorze de março? Ou uma senha?'; }
-function integToast(txt){ const el=$('integ'); el.style.color='var(--pink)'; $('crack').style.display='none'; $('integT').textContent=txt; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2600); }
+function integToast(txt){ sting(); const el=$('integ'); el.style.color='var(--pink)'; $('crack').style.display='none'; $('integT').textContent=txt; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2600); }
 function openPiano(){ S.piano=true; $('keys').querySelectorAll('.b').forEach(b=>b.classList.remove('out','loose')); $('kPaper').classList.remove('on'); S.state='piano'; S.busy=true; S.gap=false; loadPiano(); document.body.classList.add('ov'); $('pmsg').innerHTML=S.bonus?'O papel com <b>14 · 03</b> continua no seu bolso.':'O piano do Bruno. Ninguém mais toca nele.'; $('piano').classList.remove('hide'); $('prompt').classList.add('hide'); if(mus)mus.gain.setTargetAtTime(.1,A.currentTime,.5); }
 function closePiano(then){ $('piano').classList.add('hide'); if(mus)mus.gain.setTargetAtTime(.26,A.currentTime,1); document.body.classList.remove('ov'); S.state='play'; S.busy=false; then&&then(); }
 $('pExit').onclick=()=>closePiano();
@@ -66,23 +67,24 @@ function askName(n){ const P=$('saves'), L=P.querySelector('.list'); P.querySele
 function newGame(){ S.cap=1; S.used={}; S.nexting=false; ['c2','c3','c4','c5'].forEach(k=>{S[k]=undefined;}); S.piano=false; S.ssd=false; S.marks=false; S.gap=false; [110,116.5,155.6].forEach(f=>tone(f,.05,2.5,'sawtooth',.08));
   $('intro').classList.remove('hide'); S.state='intro';
   setTimeout(()=>{ $('logo').classList.remove('hide'); tone(55,0,2.5,'sine',.4); setTimeout(()=>{ $('logo').classList.add('hide'); gameMusic();
-    typewriter(['*São Caetano do Sul.* Segunda-feira, 16 de março. Oito e quarenta da manhã.','Nesta madrugada, *oito milhões e setecentos mil reais* saíram da *L.A. Group*. Uma startup que ensina o país a aprender... e que esqueceu de vigiar a si mesma.','*O coordenador de vendas desapareceu.* Um projeto foi apagado. E *seis pessoas* estiveram na última reunião.','Você é *Caio Morelli*. Vai andar por esses corredores, examinar o que ninguém quis ver e ouvir o que todos preferem calar.','*Cada escolha deixa um rastro.* Algumas não voltam atrás.','Confie com cuidado. *Alguém aqui já sabia.*','Toque ou clique no chão · andar\nToque ou clique na pessoa ou no objeto · interagir\nToque ou clique na tela · avançar o texto\nToque ou clique na opção · escolher nas decisões\nRodinha do mouse ou pinça · zoom\nA seta rosa mostra o que dá pra examinar'],
+    typewriter(['*São Caetano do Sul.* Segunda-feira, 16 de março. Oito e quarenta da manhã.','Nesta madrugada, *oito milhões e setecentos mil reais* saíram da *L.A. Group*. Uma startup que ensina o país a aprender... e que esqueceu de vigiar a si mesma.','*O coordenador de vendas desapareceu.* Um projeto foi apagado. E *seis pessoas* estiveram na última reunião.','Você é *Caio Morelli*. Vai andar por esses corredores, examinar o que ninguém quis ver e ouvir o que todos preferem calar.','*Cada escolha deixa um rastro.* Algumas não voltam atrás.','Confie com cuidado. *Alguém aqui já sabia.*','Toque ou clique no chão · andar\nToque ou clique na pessoa ou no objeto (ou E) · interagir\nEspaço · modo análise, duas vezes por capítulo\nToque ou clique na tela · avançar o texto\nToque ou clique na opção · escolher nas decisões\nRodinha do mouse ou pinça · zoom\nA seta rosa mostra o que dá pra examinar'],
       ()=>{ $('intro').classList.add('hide'); ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; tutorial(()=>phoneIntro(()=>say([{t:'O lounge. A Lara está na poltrona do canto, enterrada no notebook.',th:1}]))); }); },1800); },900); }
 // Celular em tela cheia: notificação, toque pra abrir, toque pra guardar.
 function phoneMsg(o,cb){ const ph=$('phone'), nt=ph.querySelector('.nt'), hint=ph.querySelector('.hint'), lock=ph.querySelector('.lock'), chat=ph.querySelector('.chat'), bb=ph.querySelector('.bb');
   const CLK={1:'8:41',2:'10:31',3:'18:42',4:'2:07',5:'23:48'}, prev=S.state, hora=o.hora||CLK[S.cap||1]; S.state='phone'; S.busy=true;
-  nt.querySelector('b').textContent=o.from; nt.querySelector('p').textContent=o.text; nt.querySelector('small span:last-child').textContent='agora';
+  nt.querySelector('b').textContent=o.from; nt.querySelector('p').textContent=o.audio?'Mensagem de voz · '+o.audio:o.text; nt.querySelector('small span:last-child').textContent='agora';
   ph.querySelector('.lock .hr').textContent=o.relogio||hora; chat.querySelector('header span').textContent=o.from; chat.querySelector('.day').textContent='hoje, '+hora;
-  bb.innerHTML=''; bb.append(o.text); const sm=document.createElement('small'); sm.textContent=hora; bb.append(sm);
+  bb.innerHTML=''; bb.classList.remove('vn','play'); if(o.audio){ bb.classList.add('vn'); bb.innerHTML='<i class="pl"></i><span class="wv">'+Array.from({length:26},(_,i)=>'<b style="height:'+(5+Math.round(Math.abs(Math.sin(i*1.7)+Math.sin(i*.6))*7))+'px"></b>').join('')+'</span><em>'+o.audio+'</em>'; } else bb.append(o.text); const sm=document.createElement('small'); sm.textContent=hora; bb.append(sm);
   hint.textContent='Toque pra abrir'; [nt,hint,chat,bb].forEach(e=>e.classList.remove('on')); lock.style.opacity=1; ph.classList.remove('hide'); let step=0;
   const ding=()=>{ tone(1318,0,.14,'sine',.09); tone(1760,.15,.22,'sine',.08); noise(.5,.04,140); };
   setTimeout(()=>ph.classList.add('on'),60);
   setTimeout(()=>{ ding(); ph.classList.add('buzz'); nt.classList.add('on'); setTimeout(()=>ph.classList.remove('buzz'),700); },900);
   setTimeout(()=>{ hint.classList.add('on'); step=1; },1600);
-  ph.onclick=()=>{ if(step===1){ step=0; hint.classList.remove('on'); lock.style.opacity=0; chat.classList.add('on'); key(); setTimeout(()=>{ bb.classList.add('on'); tone(880,0,.08,'sine',.05); },450); setTimeout(()=>{ hint.textContent='Toque pra guardar'; hint.classList.add('on'); step=2; },1500); }
-    else if(step===2){ step=0; ph.classList.remove('on'); setTimeout(()=>{ ph.classList.add('hide'); S.state=prev==='phone'?'play':prev; cb&&cb(); },450); } };
+  ph.onclick=()=>{ if(step===1){ step=0; hint.classList.remove('on'); lock.style.opacity=0; chat.classList.add('on'); key(); setTimeout(()=>{ bb.classList.add('on'); tone(880,0,.08,'sine',.05); },450); setTimeout(()=>{ hint.textContent=o.audio?'Toque pra ouvir':'Toque pra guardar'; hint.classList.add('on'); step=2; },1500); }
+    else if(step===2&&o.audio&&!bb.classList.contains('play')){ step=0; hint.classList.remove('on'); bb.classList.add('play'); tone(660,0,.06,'sine',.06); setTimeout(()=>{ step=3; ph.onclick(); },900); }
+    else if(step===2||step===3){ step=0; ph.classList.remove('on'); setTimeout(()=>{ ph.classList.add('hide'); S.state=prev==='phone'?'play':prev; cb&&cb(); },450); } };
   S.phoneNext=()=>ph.onclick(); }
-function phoneIntro(cb){ phoneMsg({from:'Número desconhecido',text:'Um de vocês já sabia.',hora:'8:41',relogio:'8:41'},()=>{ S.busy=false; pickup('msg',()=>say([{t:'"Um de vocês já sabia." Sem nome, sem foto. Só isso.',th:1},{t:'Quem mais recebeu essa mensagem?',th:1,fx:clue}],cb)); }); }
+function phoneIntro(cb){ phoneMsg({from:'Número desconhecido',text:'Um de vocês já sabia.',hora:'8:41',relogio:'8:41'},()=>{ S.busy=false; pickup('msg',()=>say([{t:'"Um de vocês já sabia." Sem nome, sem foto. Só isso.',th:1},{t:'Quem mais recebeu essa mensagem?',th:1}],cb)); }); }
 /* ---------- créditos e pós-créditos (prévia) ---------- */
 
 

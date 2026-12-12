@@ -14,14 +14,14 @@ function startCap4(resume,d){ S.cap=4; S.used={}; S.nexting=false; S.c4=S.c4||{}
     ()=>say([{t:'Seis pessoas na reunião. Dois sócios que aparecem sempre na hora errada. E uma pergunta: quem autorizou?',th:1}])); }
 OBJ[6]={get t(){ const c=S.c4||{}; if(!c.quadro)return 'Olhar o quadro de pistas'; if(!c.open)return 'Abrir o cofre do Victor'; if(!c.read)return 'Ler o Projeto Eclipse'; if(c.d10===undefined)return 'Esperar'; if(c.d11===undefined)return 'Voltar ao quadro e apontar o culpado'; return ''; },
   p:()=>{ const c=S.c4||{}; if(!c.quadro)return HS.quadro.at; if(!c.open)return HS.cofre.at; if(!c.read)return HS.pasta.at; if(c.d10===undefined&&biaP.g.visible)return biaP.g.position; return HS.quadro.at; }};
-HINTS[6]='O cofre pede quatro dígitos. Pense na data que liga tudo: a última reunião, a foto, os registros, a câmera.';
+HINTS[6]='O cofre pede quatro dígitos. As teclas gastas eram 0, 1, 3 e 4, e o quadro de cortiça falava da reunião de sexta, 14/03.';
 function boardHTML(pin){ const found=INV.map(k=>ITEMS[k]&&ITEMS[k].n).filter(Boolean);
   return `<div class="bd"><h3>${pin?'Em quem você aponta?':'Quadro de pistas'}</h3><p class="bdq">${pin?'Escolha em quem fixar o alfinete principal.':'Seis pessoas na reunião. Dois sócios. Uma pergunta: quem autorizou?'}</p><div class="faces">${Object.keys(FACES).map(n=>{ const can=pin&&['Bianca','Bruno','Elisa','Caio'].includes(n); return `<button class="face${can?' can':''}" data-n="${n}" ${pin&&!can?'disabled':''}><img src="art/${FACES[n]}.jpg" alt=""><span>${n}</span></button>`; }).join('')}</div><div class="ev">${found.map(t=>`<span>${t}</span>`).join('')}</div></div>`; }
 function c4Quadro(){ const pin=S.c4.d10!==undefined&&S.c4.d11===undefined; S.c4.quadro=1;
   panel(boardHTML(pin),()=>{ if(!pin&&!S.c4.qsaid){ S.c4.qsaid=1; say([{t:'Linhas vermelhas pra todo lado. Ainda falta uma peça. Ela tá naquele cofre.',th:1}]); } });
   if(pin)$('ovlB').querySelectorAll('.face.can').forEach(b=>b.onclick=()=>{ click(); const n=b.dataset.n; $('ovl')._close(); c4Accuse(n); }); }
 function c4Accuse(n){ S.c4.d11=n; tone(196,0,.6,'triangle',.12); tone(147,.1,.8,'triangle',.1);
-  if(n==='Bianca')say([{t:'A procuração, o cartão sem endereço, a DM pra Nina, o blazer na câmera. Tudo leva a ela.',th:1},{t:'A última página do Eclipse se solta do fundo da pasta: "7º andar, sala 704. Venha sozinho."',th:1,fx:clue}],c4End);
+  if(n==='Bianca')say([{t:'A procuração, o cartão sem endereço, a DM pra Nina, o blazer na câmera. Tudo leva a ela.',th:1},{t:'A última página do Eclipse se solta do fundo da pasta: "7º andar, sala 704. Venha sozinho."',th:1}],c4End);
   else { integ(-1); say([{t:'Não fecha. Tem peça sobrando.',th:1},{t:'Duas da manhã. O celular vibra.',th:1,fx:()=>{tone(220,0,.12,'square',.05);tone(220,.18,.12,'square',.05);}},{n:'Número desconhecido',t:'7º andar. Sala 704. Antes que seja tarde.'}],c4End); } }
 function c4End(){ say([{n:'Número desconhecido',t:'Você já tem todas as peças. A pergunta agora é: o que vai fazer com elas?'}],endCap4); }
 function c4Cofre(){ let code=''; S.c4.tries=S.c4.tries||0;
@@ -29,16 +29,16 @@ function c4Cofre(){ let code=''; S.c4.tries=S.c4.tries||0;
   panel(`<div class="kp"><h3>Cofre do Victor</h3><div id="kpD" class="kpd">_ _ _ _</div><div class="keys">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><p id="kpM" class="kpm">Quatro dígitos.</p></div>`);
   draw(); $('ovlB').querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; tone(1000+Math.random()*200,0,.05,'square',.04);
     if(k==='⌫'){ code=code.slice(0,-1); draw(); return; }
-    if(k==='OK'){ if(code.length<4)return; if(code==='1403'){ $('kpM').textContent='Clique. A porta do cofre cede.'; tone(523,0,.15,'sine',.1); tone(784,.12,.3,'sine',.1); if(S.c4.tries===0)achievement('Quebra-códigos'); S.c4.open=1; setTimeout(()=>{ $('ovl')._close(); say([{t:'Dentro, uma pasta preta com elástico. Projeto Eclipse.',th:1,fx:clue}]); },900); return; }
+    if(k==='OK'){ if(code.length<4)return; if(code==='1403'){ $('kpM').textContent='Clique. A porta do cofre cede.'; tone(523,0,.15,'sine',.1); tone(784,.12,.3,'sine',.1); if(S.c4.tries===0)achievement('Quebra-códigos'); S.c4.open=1; setTimeout(()=>{ $('ovl')._close(); say([{t:'Dentro, uma pasta preta com elástico. Projeto Eclipse.',th:1}]); },900); return; }
       S.c4.tries++; code=''; draw(); tone(110,0,.35,'sawtooth',.05+.03*Math.min(5,S.c4.tries)); $('kpM').textContent=S.c4.tries>=2?'A última reunião. Sexta, 14 de março. Tudo volta pra essa data.':'Errado. O alarme baixo zumbe um pouco mais alto.'; return; }
     if(code.length<4){ code+=k; draw(); } }); }
 function c4Eclipse(){ S.c4.read=1; const c3=S.c3||{};
-  const L=[{t:'"Projeto Eclipse. Dossiê montado por V. Salles."',th:1},{t:'Página 1. A transferência de R$ 8,7 milhões foi dividida em três autorizações: a exceção operacional do Victor, o acordo de parceria do Caio e uma credencial interna usada às 3h12.',th:1,fx:clue},{t:'Página 2. Quatro empresas intermediárias. A Vértice está no centro de todas.',th:1}];
+  const L=[{t:'"Projeto Eclipse. Dossiê montado por V. Salles."',th:1},{t:'Página 1. A transferência de R$ 8,7 milhões foi dividida em três autorizações: a exceção operacional do Victor, o acordo de parceria do Caio e uma credencial interna usada às 3h12.',th:1},{t:'Página 2. Quatro empresas intermediárias. A Vértice está no centro de todas.',th:1}];
   say(L,()=>pickup('eclipse',()=>say([{t:'Página 3. Uma procuração da Vértice Participações.',th:1}],()=>pickup('procuracao',()=>{ S.c4.proc=1;
     const R=[{t:'B. Ferraz. 02/02/2026. Dez dias antes de eu assinar o acordo.',th:1},{t:'Página 4. Uma mensagem do canal do comercial, com o usuário da Elisa: "apaguem tudo antes de segunda".',th:1},{t:c3.p3?'A Elisa? Não. O servidor mostrou que alguém usou o usuário dela. Alguém quer que eu pense que foi ela.':'A Elisa? Não pode ser. Ou pode?',th:1},{t:'Página 5. A Lara pesquisando a Vértice às 23h47 de sexta. Do lado, à mão: "por que ela?"',th:1},{t:'Até o Victor desconfiou da Lara. Mas foi ela quem viu primeiro.',th:1}];
-    if(c3.d7===1)R.push({t:'A gravação que eu copiei. Câmera 03, 21h46. Blazer caramelo, cabelo curto, a bolsa da Bianca no ombro.',th:1,fx:clue});
+    if(c3.d7===1)R.push({t:'A gravação que eu copiei. Câmera 03, 21h46. Blazer caramelo, cabelo curto, a bolsa da Bianca no ombro.',th:1});
     const tail=()=>c4Call();
-    if(S.ssd&&!c3.p4){ R.push({t:'No fundo da pasta, um post-it: "ramal 214". A senha do áudio.',th:1,fx:clue}); say(R,()=>victorAudio(()=>{ S.c4.p4=1; tail(); })); }
+    if(S.ssd&&!c3.p4){ R.push({t:'No fundo da pasta, um post-it: "ramal 214". A senha do áudio.',th:1}); say(R,()=>victorAudio(()=>{ S.c4.p4=1; tail(); })); }
     else say(R,tail); })))); }
 function c4Call(){ const c3=S.c3||{}, c2=S.c2||{}; tone(659,0,.25,'sine',.08); tone(659,.5,.25,'sine',.08);
   const L=[{t:'O celular toca. Na tela: Ricardo Hayashi.',th:1},{n:'Ricardo',t:'Caio. São dez da noite e eu ainda não tenho um nome.'},{n:'Caio',t:'Eu tô perto.'},{n:'Ricardo',t:'Perto não serve pro conselho. Amanhã às 9h eu encerro isso, com ou sem você. Escolhe bem do lado de quem você está.'}];
