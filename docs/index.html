@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#06070a">
 <title>The Acordo · protótipo</title>
 <meta name="claude:search" content="Protótipo jogável de um jogo de mistério em 3D low-poly com vista isométrica de cima, no estilo Habbo, e cores neon. O jogador anda por um lounge de escritório clicando ou com o teclado, segue um minimapa com objetivos, conversa com retratos dos personagens, toma uma decisão com tempo e vê um mapa de ramificações.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Rethink+Sans:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
@@ -409,6 +410,103 @@ body.wasted #c{transition:filter 2.6s ease-out,transform 6s ease-out;filter:gray
 #saves input{padding:14px 16px;border-radius:12px;border:1px solid #ff7fbf;background:#000;color:#fff;font:600 17px "Rethink Sans",sans-serif;outline:none}
 #saves .x{position:absolute;top:14px;right:14px;width:36px;height:36px;min-width:36px;min-height:36px;max-height:36px;max-width:36px;box-sizing:border-box;line-height:1;flex:none;aspect-ratio:1/1;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#000;border:1.5px solid #ff7fbf;color:#ffd1e8;font:22px/1 "Rethink Sans",sans-serif;cursor:pointer}
 
+/* ================= celular: em pé e deitado ================= */
+html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#scanB em,#invB em{font-style:normal}
+@media (hover:none) and (pointer:coarse){ .kb{display:none} #piano .w,#piano .b span{font-size:0} }
+@supports (height:100dvh){ #ovlP{max-height:92dvh} #ovlB{max-height:calc(92dvh - 52px)} }
+
+/* telas estreitas (celular em pé) */
+@media (max-width:600px){
+  #chap{top:max(12px,env(safe-area-inset-top));left:12px;font-size:12px;max-width:60vw}
+  #mm{width:120px;left:10px;bottom:max(10px,env(safe-area-inset-bottom))}#mm canvas{width:120px;height:78px}
+  #obj{font-size:12px;max-width:150px}
+  #invB,#scanB{right:10px;font-size:13px;padding:8px 10px}
+  #invB{bottom:max(10px,env(safe-area-inset-bottom))}#scanB{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 46px)}
+  #dlg{bottom:max(10px,env(safe-area-inset-bottom));padding:12px 14px 16px;gap:12px}
+  #dPic{width:64px!important;height:64px!important}
+  #dText{font-size:16px!important}
+  #dec .box{padding:18px}
+  #c2hud{top:calc(max(12px,env(safe-area-inset-top)) + 22px);gap:6px}
+  #c2hud .tm{font-size:22px;min-width:60px;padding:6px 8px}
+  #c2hud .pi,#c2hud .aw{font-size:12px;padding:7px 8px}
+  #ovlP{padding:18px 14px;width:96vw}
+  #ovl h3{font-size:22px;padding-right:44px}
+  #ovlX{right:10px;top:10px}
+  /* item encontrado: a arte inteira no alto, texto embaixo */
+  #pick img{object-fit:contain;object-position:50% 50%;height:52%;top:12%;animation:none}
+  #pick .obj{top:max(16px,env(safe-area-inset-top));width:100%;padding:10px 16px}
+  #pick .panel{left:0;right:0;width:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 30px);padding:12px 16px 16px}
+  #pick .panel p{font-size:16px}
+  #pick small{right:16px;bottom:max(12px,env(safe-area-inset-bottom));font-size:12px}
+  #insp .card{width:94vw;max-height:40vh}
+  #insp .txt p{font-size:15px}
+  #insp .x{top:max(14px,env(safe-area-inset-top));right:14px}
+  #piano .box{padding:12px;width:98vw}
+  #piano .keys{height:150px}#piano .b{height:92px}
+  #piano .msg{font-size:15px;min-height:40px}
+  #tipPill{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 44px);border-radius:18px;max-width:88vw;padding:12px 16px}
+  #ldIcon{right:14px;bottom:max(14px,env(safe-area-inset-bottom))}
+  #load .left{flex:1 1 auto!important;padding:28px 22px;justify-content:flex-end;background:linear-gradient(0deg,#06070af2 50%,#06070a00)!important}
+  #load .left h2{font-size:38px}
+  #load .left p{font-size:16px;min-height:0}
+  #fail .band b{font-size:56px}
+  #map{padding:60px 8px 30px}
+  #mapSvg{width:min(1000px,140vw);max-width:none}
+  #map{overflow:auto}
+  #tut .card p{font-size:15px}
+  #saves .box{padding:22px 16px}
+}
+
+/* celular deitado: pouca altura */
+@media (max-height:500px){
+  #chap{top:10px;left:12px;font-size:12px}
+  #mm{width:120px;bottom:8px;left:max(10px,env(safe-area-inset-left))}#mm canvas{width:120px;height:74px}
+  #obj{font-size:12px;max-width:170px;margin-bottom:4px}
+  #invB,#scanB{right:max(10px,env(safe-area-inset-right));font-size:13px;padding:7px 10px}
+  #invB{bottom:8px}#scanB{bottom:50px}
+  #dlg{bottom:8px;padding:10px 14px 14px;width:min(700px,74vw);gap:12px}
+  #dPic{width:54px!important;height:54px!important}
+  #dText{font-size:15px!important}
+  #dec .box{padding:14px 18px}
+  #dec{gap:8px}
+  #c2hud{top:8px}#c2hud .tm{font-size:20px;padding:5px 8px;min-width:56px}#c2hud .pi,#c2hud .aw{font-size:12px;padding:6px 8px}
+  #title{gap:10px}#title h1{font-size:min(14vh,72px)}#title nav{gap:6px}#title nav button{padding:8px 14px}#title small{margin-top:4px!important}
+  #splash b{font-size:min(16vh,64px)}
+  #ovlP{padding:14px 16px;max-height:94vh}#ovlB{max-height:calc(94vh - 40px)}
+  #ovl h3{font-size:20px}
+  #pick img{object-fit:contain;object-position:0 50%;width:60%;animation:none}
+  #pick .obj{top:12px;width:42vw}
+  #pick .panel{right:3vw;width:40vw;bottom:44px;padding:10px 12px 14px}
+  #pick .panel h3{font-size:20px}#pick .panel p{font-size:14px;line-height:1.45}
+  #pick small{bottom:12px;font-size:12px}
+  #insp{gap:8px}#insp .card{max-height:62vh;width:auto;height:62vh}#insp .txt p{font-size:14px}#insp .txt b{font-size:17px}
+  #piano{justify-content:flex-start;padding:8px 0}
+  #piano .box{padding:10px 14px;gap:8px;width:min(900px,92vw)}
+  #piano .scene{width:min(100%,calc(34vh * 1.7778))}
+  #piano .keys{height:100px}#piano .b{height:62px}
+  #piano .msg{font-size:14px;min-height:0}
+  #piano .tip{font-size:12px}
+  #phone .ph{height:92vh;width:min(300px,46vh);margin-bottom:2vh;border-radius:30px}
+  #phone .lock{padding-top:40px}#phone .lock .hr{font-size:44px}#phone .lock .dt{margin-bottom:16px}
+  #phone .chat header{padding-top:30px}
+  #tipPill{bottom:14px;padding:9px 16px;font-size:13px}
+  #load .left{padding:18px 4vw}#load .left h2{font-size:34px}#load .left p{font-size:15px;min-height:0}
+  #fail{gap:12px}#fail .band{padding:14px 0}#fail .band b{font-size:52px}
+  #map{padding:10px 0}#map h2{font-size:26px}#mapSvg{width:min(900px,80vw)}
+  #tut .card{padding:12px 16px}#tut .card p{font-size:14px;margin:6px 0 8px}
+  #saves .box{padding:16px;max-height:94vh;overflow:auto}#saves .slot{padding:9px 14px}#saves h3{margin-bottom:10px}
+}
+
+/* o aviso de interação vira botão no celular: tocar nele interage */
+#prompt{pointer-events:auto;cursor:pointer}
+@media (max-width:600px){
+  #prompt{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 112px);max-width:88vw;text-align:center;font-size:14px;padding:10px 14px}
+  #pick img{object-fit:cover;object-position:38% 50%;height:52%;top:11%}
+  #tipPill{width:88vw;box-sizing:border-box}
+}
+
 </style>
 </head>
 <body>
@@ -426,7 +524,7 @@ body.wasted #c{transition:filter 2.6s ease-out,transform 6s ease-out;filter:gray
 <div id="board" class="layer hide"><div id="bwall"></div><div id="bread"><p id="btxt">Muita coisa colada. Clique nos papéis e nas fotos.</p><button id="bExit">Voltar</button></div></div>
 <div id="credits" class="layer hide"><div id="roll"></div><div id="post"><div id="mon"><div class="fold"><i></i>Projeto Eclipse — fase 2</div><div class="win"><div>reuniao_final.jpg</div><img src="art/k11.jpg" alt=""></div><div class="msg" id="pmsg2"></div></div><div id="last">O primeiro acordo foi apenas o começo.</div></div></div>
 <div id="pick" class="layer hide"><img id="pImg" alt=""><div class="obj"><span class="k neon">item encontrado</span><span class="sub" id="pObj"></span></div><div class="panel"><h3 id="pName"></h3><span class="tag">Item importante</span><p id="pDesc"></p></div><small>Toque ou clique · guardar no inventário</small></div>
-<div id="scanL"></div><div id="scanB" class="hide"><span>Análise · espaço</span><span class="d"></span></div><div id="invB" class="hide"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="5" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 5V3h6v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Inventário · i</div>
+<div id="scanL"></div><div id="scanB" class="hide"><span>Análise<em class="kb"> · espaço</em></span><span class="d"></span></div><div id="invB" class="hide"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="5" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 5V3h6v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Inventário<em class="kb"> · i</em></div>
 <div id="inv" class="layer hide"><div class="box"><button id="invX" aria-label="Fechar">×</button><div><h3>Inventário</h3><div id="slots"></div></div><div id="idet"><p>Clique num item pra ver os detalhes.</p></div></div></div>
 <div id="splash" class="layer"><b><span class="lg"><span class="the">The</span><span class="ac">acordo</span><span class="cf">Confidencial</span></span></b>Clique ou aperte qualquer tecla · use fones de ouvido</div>
 <div id="title" class="layer hide">
@@ -546,7 +644,8 @@ const pmat=new THREE.ShaderMaterial({uniforms:{t:{value:null},res:{value:new THR
 post.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),pmat));
 let VIEW=11.5, ZOOM=1; const camT=new THREE.Vector3(0,0,-.5), CAMOFF=new THREE.Vector3(14,13,14), cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,100); cam.position.set(14,13,14); cam.lookAt(0,0,-.5);
 function resize(){ const w=innerWidth,h=innerHeight,a=w/h, VIEW0=VIEW; VIEW=11.5*ZOOM; R.setSize(w,h,false); const lw=Math.round(LOWH*a); rt?.dispose(); rt=new THREE.WebGLRenderTarget(lw,LOWH,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}); pmat.uniforms.t.value=rt.texture; pmat.uniforms.res.value.set(lw,LOWH);
-  const v=a<1?VIEW/a*.8:VIEW; cam.left=-v*a/2;cam.right=v*a/2;cam.top=v/2;cam.bottom=-v/2;cam.updateProjectionMatrix(); VIEW=VIEW0; }
+  PORTRAIT=a<1; const v=PORTRAIT?11*ZOOM/a:a<1.5?VIEW*1.1:VIEW; cam.left=-v*a/2;cam.right=v*a/2;cam.top=v/2;cam.bottom=-v/2;cam.updateProjectionMatrix(); VIEW=VIEW0; }
+let PORTRAIT=false;
 function M(color,emissive=0,ei=1){ return new THREE.MeshLambertMaterial({color,emissive,emissiveIntensity:ei,flatShading:true}); }
 function box(w,h,d,mat,x,y,z,parent=scene){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); parent.add(m); return m; }
 function cyl(r,h,mat,x,y,z,seg=8){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),mat); m.position.set(x,y,z); scene.add(m); return m; }
@@ -651,8 +750,9 @@ cv.addEventListener('touchstart',e=>{ if(e.touches.length===2){ pinch0=Math.hypo
 cv.addEventListener('touchmove',e=>{ if(S.state!=='play'||e.touches.length!==2||!pinch0)return; e.preventDefault(); const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); ZOOM=Math.min(1.25,Math.max(.55,zoom0*pinch0/d)); resize(); },{passive:false});
 cv.addEventListener('touchend',()=>{ pinch0=0; });
 cv.addEventListener('wheel',e=>{ if(S.state!=='play')return; e.preventDefault(); ZOOM=Math.min(1.25,Math.max(.55,ZOOM*(1+Math.sign(e.deltaY)*.08))); resize(); },{passive:false});
-function camFollow(){ const p=caio.g.position, k=Math.max(0,Math.min(1,(1-ZOOM)/.45)); const tx=p.x*k, tz=(p.z*k)+(-.5)*(1-k); camT.x+=(tx-camT.x)*.08; camT.z+=(tz-camT.z)*.08; cam.position.copy(camT).add(CAMOFF); cam.lookAt(camT); }
+function camFollow(){ const p=caio.g.position, k=PORTRAIT?1:Math.max(0,Math.min(1,(1-ZOOM)/.45)); const tx=p.x*k, tz=(p.z*k)+(-.5)*(1-k); camT.x+=(tx-camT.x)*.08; camT.z+=(tz-camT.z)*.08; cam.position.copy(camT).add(CAMOFF); cam.lookAt(camT); }
 
+const TOUCH=matchMedia('(pointer:coarse)').matches;
 /* ---------- controles: teclado e clique ---------- */
 const keys={}; addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;onKey(e);}); addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let dest=null, pend=null, stepAcc=0, target=null;
@@ -699,7 +799,7 @@ function move(dt){ if(S.state!=='play'||S.busy)return;
   near(); }
 function near(){ const p=caio.g.position; target=null; HS.lara&&HS.lara.at.copy(lara.g.position); let bd=1e9;
   for(const k in HS){ const hs=HS[k]; if(!hs.on()||!npcOk(k))continue; const d=p.distanceTo(hs.spot||hs.at); if(d<hs.r&&d<bd){bd=d;target=k;} }
-  const pr=$('prompt'); if(target&&!S.busy){pr.textContent='Toque ou clique · '+HS[target].label.charAt(0).toUpperCase()+HS[target].label.slice(1);pr.classList.remove('hide');} else pr.classList.add('hide'); }
+  const pr=$('prompt'); if(target&&!S.busy){pr.textContent=(TOUCH?'Toque aqui · ':'Toque ou clique · ')+HS[target].label.charAt(0).toUpperCase()+HS[target].label.slice(1);pr.classList.remove('hide');} else pr.classList.add('hide'); }
 const KEEP_GL=new Set(['exit','elevador','lounge','servidor','quadro','cofre','pasta','monitor']);
 // depois do alarme (gente saindo) e durante a análise, não dá pra puxar conversa: só examinar
 const npcOk=k=>{ const h=HS[k]; if(!h)return false; if(!(h.npc||k==='lara'))return true; if(S.scanOn)return false; if(S.cap===2&&S.c2&&S.c2.awayUntil>performance.now())return false; return true; };
@@ -851,6 +951,8 @@ function renderMap(N,E,last,MSG){
     setTimeout(()=>{ keys.forEach(k=>{ $('n'+k).classList.add('on'); if(N[k].on)shown++; }); const hit=keys.some(k=>N[k].on); tone(keys.includes(last)?660:hit?440:220,0,.5,'triangle',.08,sfx);
       $('pct').textContent=Math.round(shown/total*100)+'% concluído'; $('mbarF').style.width=Math.round(ci/cols.length*85)+'%'; setTimeout(tickNode,650); },x===cols[0]?0:420); };
   tone(55,0,2,'sine',.3,mus); setTimeout(tickNode,700); }
+
+$('prompt').addEventListener('click',e=>{ e.stopPropagation(); if(target&&!S.busy&&S.state==='play')act(target); });
 
 /* ---------- fluxo ---------- */
 function toTitle(){ if(S.state!=='splash')return; S.state='title'; audio(); A.resume&&A.resume(); menuMusic(); $('splash').classList.add('hide'); $('title').classList.remove('hide'); const any=[1,2,3].some(n=>readSlot(n)); $('bCont').classList.toggle('hide',!any); $('bNew').classList.remove('hide'); }

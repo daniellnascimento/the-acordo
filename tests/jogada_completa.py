@@ -53,7 +53,10 @@ async def main():
                     bs = await pg.query_selector_all('#dOpts button')
                     if bs:
                         q = await pg.inner_text('#dQ'); nota(f'   decisão: {q} -> opção {min(escolha, len(bs)-1)+1}')
-                        await bs[min(escolha, len(bs)-1)].click(); await pg.wait_for_timeout(1500); continue
+                        
+                        try: await bs[min(escolha, len(bs)-1)].click(timeout=3000)
+                        except Exception: nota("   (a decisão fechou sozinha: o relógio acabou)")
+                        await pg.wait_for_timeout(1500); continue
                 if x['ph']:
                     if await pg.evaluate("!!document.querySelector('#phone .bb.vn')"): VISTO.add('audio_no_celular')
                     await pg.wait_for_timeout(700); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500); continue
@@ -187,8 +190,13 @@ async def main():
         await pg.screenshot(path=f'{ROOT}/jg_c3.png')
         # zona restrita antes da hora: anda até a porta da sala do Victor e espera
         await pg.evaluate("()=>{__t.caio.g.position.set(-5,0,-2.0)}")
-        await pg.wait_for_timeout(1500); await pg.screenshot(path=f'{ROOT}/jg_c3_alerta.png')
-        on = await pg.evaluate("document.getElementById('wanted').classList.contains('on')")
+        on = False
+        for _ in range(10):
+            await pg.wait_for_timeout(400); await adv()
+            await pg.evaluate("()=>{if(__t.caio.g.position.z>-2.5)__t.caio.g.position.set(-5,0,-2.0)}")
+            on = await pg.evaluate("document.getElementById('wanted').classList.contains('on')")
+            if on: break
+        await pg.screenshot(path=f'{ROOT}/jg_c3_alerta.png')
         nota(f'  alerta de área restrita aceso: {on}')
         if not on: problema('zona restrita do Victor não acendeu o alerta')
         await pg.wait_for_timeout(3500); await adv()

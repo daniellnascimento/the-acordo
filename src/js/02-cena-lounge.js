@@ -8,7 +8,8 @@ const pmat=new THREE.ShaderMaterial({uniforms:{t:{value:null},res:{value:new THR
 post.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),pmat));
 let VIEW=11.5, ZOOM=1; const camT=new THREE.Vector3(0,0,-.5), CAMOFF=new THREE.Vector3(14,13,14), cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,100); cam.position.set(14,13,14); cam.lookAt(0,0,-.5);
 function resize(){ const w=innerWidth,h=innerHeight,a=w/h, VIEW0=VIEW; VIEW=11.5*ZOOM; R.setSize(w,h,false); const lw=Math.round(LOWH*a); rt?.dispose(); rt=new THREE.WebGLRenderTarget(lw,LOWH,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}); pmat.uniforms.t.value=rt.texture; pmat.uniforms.res.value.set(lw,LOWH);
-  const v=a<1?VIEW/a*.8:VIEW; cam.left=-v*a/2;cam.right=v*a/2;cam.top=v/2;cam.bottom=-v/2;cam.updateProjectionMatrix(); VIEW=VIEW0; }
+  PORTRAIT=a<1; const v=PORTRAIT?11*ZOOM/a:a<1.5?VIEW*1.1:VIEW; cam.left=-v*a/2;cam.right=v*a/2;cam.top=v/2;cam.bottom=-v/2;cam.updateProjectionMatrix(); VIEW=VIEW0; }
+let PORTRAIT=false;
 function M(color,emissive=0,ei=1){ return new THREE.MeshLambertMaterial({color,emissive,emissiveIntensity:ei,flatShading:true}); }
 function box(w,h,d,mat,x,y,z,parent=scene){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); parent.add(m); return m; }
 function cyl(r,h,mat,x,y,z,seg=8){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),mat); m.position.set(x,y,z); scene.add(m); return m; }
@@ -113,4 +114,4 @@ cv.addEventListener('touchstart',e=>{ if(e.touches.length===2){ pinch0=Math.hypo
 cv.addEventListener('touchmove',e=>{ if(S.state!=='play'||e.touches.length!==2||!pinch0)return; e.preventDefault(); const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); ZOOM=Math.min(1.25,Math.max(.55,zoom0*pinch0/d)); resize(); },{passive:false});
 cv.addEventListener('touchend',()=>{ pinch0=0; });
 cv.addEventListener('wheel',e=>{ if(S.state!=='play')return; e.preventDefault(); ZOOM=Math.min(1.25,Math.max(.55,ZOOM*(1+Math.sign(e.deltaY)*.08))); resize(); },{passive:false});
-function camFollow(){ const p=caio.g.position, k=Math.max(0,Math.min(1,(1-ZOOM)/.45)); const tx=p.x*k, tz=(p.z*k)+(-.5)*(1-k); camT.x+=(tx-camT.x)*.08; camT.z+=(tz-camT.z)*.08; cam.position.copy(camT).add(CAMOFF); cam.lookAt(camT); }
+function camFollow(){ const p=caio.g.position, k=PORTRAIT?1:Math.max(0,Math.min(1,(1-ZOOM)/.45)); const tx=p.x*k, tz=(p.z*k)+(-.5)*(1-k); camT.x+=(tx-camT.x)*.08; camT.z+=(tz-camT.z)*.08; cam.position.copy(camT).add(CAMOFF); cam.lookAt(camT); }

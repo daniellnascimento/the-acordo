@@ -1,3 +1,4 @@
+const TOUCH=matchMedia('(pointer:coarse)').matches;
 /* ---------- controles: teclado e clique ---------- */
 const keys={}; addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;onKey(e);}); addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let dest=null, pend=null, stepAcc=0, target=null;
@@ -44,7 +45,7 @@ function move(dt){ if(S.state!=='play'||S.busy)return;
   near(); }
 function near(){ const p=caio.g.position; target=null; HS.lara&&HS.lara.at.copy(lara.g.position); let bd=1e9;
   for(const k in HS){ const hs=HS[k]; if(!hs.on()||!npcOk(k))continue; const d=p.distanceTo(hs.spot||hs.at); if(d<hs.r&&d<bd){bd=d;target=k;} }
-  const pr=$('prompt'); if(target&&!S.busy){pr.textContent='Toque ou clique · '+HS[target].label.charAt(0).toUpperCase()+HS[target].label.slice(1);pr.classList.remove('hide');} else pr.classList.add('hide'); }
+  const pr=$('prompt'); if(target&&!S.busy){pr.textContent=(TOUCH?'Toque aqui · ':'Toque ou clique · ')+HS[target].label.charAt(0).toUpperCase()+HS[target].label.slice(1);pr.classList.remove('hide');} else pr.classList.add('hide'); }
 const KEEP_GL=new Set(['exit','elevador','lounge','servidor','quadro','cofre','pasta','monitor']);
 // depois do alarme (gente saindo) e durante a análise, não dá pra puxar conversa: só examinar
 const npcOk=k=>{ const h=HS[k]; if(!h)return false; if(!(h.npc||k==='lara'))return true; if(S.scanOn)return false; if(S.cap===2&&S.c2&&S.c2.awayUntil>performance.now())return false; return true; };
@@ -196,3 +197,5 @@ function renderMap(N,E,last,MSG){
     setTimeout(()=>{ keys.forEach(k=>{ $('n'+k).classList.add('on'); if(N[k].on)shown++; }); const hit=keys.some(k=>N[k].on); tone(keys.includes(last)?660:hit?440:220,0,.5,'triangle',.08,sfx);
       $('pct').textContent=Math.round(shown/total*100)+'% concluído'; $('mbarF').style.width=Math.round(ci/cols.length*85)+'%'; setTimeout(tickNode,650); },x===cols[0]?0:420); };
   tone(55,0,2,'sine',.3,mus); setTimeout(tickNode,700); }
+
+$('prompt').addEventListener('click',e=>{ e.stopPropagation(); if(target&&!S.busy&&S.state==='play')act(target); });

@@ -399,3 +399,100 @@ body.wasted #c{transition:filter 2.6s ease-out,transform 6s ease-out;filter:gray
 #saves .slot.ok{align-items:center;background:#e8358a;border-color:#e8358a}
 #saves input{padding:14px 16px;border-radius:12px;border:1px solid #ff7fbf;background:#000;color:#fff;font:600 17px "Rethink Sans",sans-serif;outline:none}
 #saves .x{position:absolute;top:14px;right:14px;width:36px;height:36px;min-width:36px;min-height:36px;max-height:36px;max-width:36px;box-sizing:border-box;line-height:1;flex:none;aspect-ratio:1/1;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#000;border:1.5px solid #ff7fbf;color:#ffd1e8;font:22px/1 "Rethink Sans",sans-serif;cursor:pointer}
+
+/* ================= celular: em pé e deitado ================= */
+html,body{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#scanB em,#invB em{font-style:normal}
+@media (hover:none) and (pointer:coarse){ .kb{display:none} #piano .w,#piano .b span{font-size:0} }
+@supports (height:100dvh){ #ovlP{max-height:92dvh} #ovlB{max-height:calc(92dvh - 52px)} }
+
+/* telas estreitas (celular em pé) */
+@media (max-width:600px){
+  #chap{top:max(12px,env(safe-area-inset-top));left:12px;font-size:12px;max-width:60vw}
+  #mm{width:120px;left:10px;bottom:max(10px,env(safe-area-inset-bottom))}#mm canvas{width:120px;height:78px}
+  #obj{font-size:12px;max-width:150px}
+  #invB,#scanB{right:10px;font-size:13px;padding:8px 10px}
+  #invB{bottom:max(10px,env(safe-area-inset-bottom))}#scanB{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 46px)}
+  #dlg{bottom:max(10px,env(safe-area-inset-bottom));padding:12px 14px 16px;gap:12px}
+  #dPic{width:64px!important;height:64px!important}
+  #dText{font-size:16px!important}
+  #dec .box{padding:18px}
+  #c2hud{top:calc(max(12px,env(safe-area-inset-top)) + 22px);gap:6px}
+  #c2hud .tm{font-size:22px;min-width:60px;padding:6px 8px}
+  #c2hud .pi,#c2hud .aw{font-size:12px;padding:7px 8px}
+  #ovlP{padding:18px 14px;width:96vw}
+  #ovl h3{font-size:22px;padding-right:44px}
+  #ovlX{right:10px;top:10px}
+  /* item encontrado: a arte inteira no alto, texto embaixo */
+  #pick img{object-fit:contain;object-position:50% 50%;height:52%;top:12%;animation:none}
+  #pick .obj{top:max(16px,env(safe-area-inset-top));width:100%;padding:10px 16px}
+  #pick .panel{left:0;right:0;width:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 30px);padding:12px 16px 16px}
+  #pick .panel p{font-size:16px}
+  #pick small{right:16px;bottom:max(12px,env(safe-area-inset-bottom));font-size:12px}
+  #insp .card{width:94vw;max-height:40vh}
+  #insp .txt p{font-size:15px}
+  #insp .x{top:max(14px,env(safe-area-inset-top));right:14px}
+  #piano .box{padding:12px;width:98vw}
+  #piano .keys{height:150px}#piano .b{height:92px}
+  #piano .msg{font-size:15px;min-height:40px}
+  #tipPill{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 44px);border-radius:18px;max-width:88vw;padding:12px 16px}
+  #ldIcon{right:14px;bottom:max(14px,env(safe-area-inset-bottom))}
+  #load .left{flex:1 1 auto!important;padding:28px 22px;justify-content:flex-end;background:linear-gradient(0deg,#06070af2 50%,#06070a00)!important}
+  #load .left h2{font-size:38px}
+  #load .left p{font-size:16px;min-height:0}
+  #fail .band b{font-size:56px}
+  #map{padding:60px 8px 30px}
+  #mapSvg{width:min(1000px,140vw);max-width:none}
+  #map{overflow:auto}
+  #tut .card p{font-size:15px}
+  #saves .box{padding:22px 16px}
+}
+
+/* celular deitado: pouca altura */
+@media (max-height:500px){
+  #chap{top:10px;left:12px;font-size:12px}
+  #mm{width:120px;bottom:8px;left:max(10px,env(safe-area-inset-left))}#mm canvas{width:120px;height:74px}
+  #obj{font-size:12px;max-width:170px;margin-bottom:4px}
+  #invB,#scanB{right:max(10px,env(safe-area-inset-right));font-size:13px;padding:7px 10px}
+  #invB{bottom:8px}#scanB{bottom:50px}
+  #dlg{bottom:8px;padding:10px 14px 14px;width:min(700px,74vw);gap:12px}
+  #dPic{width:54px!important;height:54px!important}
+  #dText{font-size:15px!important}
+  #dec .box{padding:14px 18px}
+  #dec{gap:8px}
+  #c2hud{top:8px}#c2hud .tm{font-size:20px;padding:5px 8px;min-width:56px}#c2hud .pi,#c2hud .aw{font-size:12px;padding:6px 8px}
+  #title{gap:10px}#title h1{font-size:min(14vh,72px)}#title nav{gap:6px}#title nav button{padding:8px 14px}#title small{margin-top:4px!important}
+  #splash b{font-size:min(16vh,64px)}
+  #ovlP{padding:14px 16px;max-height:94vh}#ovlB{max-height:calc(94vh - 40px)}
+  #ovl h3{font-size:20px}
+  #pick img{object-fit:contain;object-position:0 50%;width:60%;animation:none}
+  #pick .obj{top:12px;width:42vw}
+  #pick .panel{right:3vw;width:40vw;bottom:44px;padding:10px 12px 14px}
+  #pick .panel h3{font-size:20px}#pick .panel p{font-size:14px;line-height:1.45}
+  #pick small{bottom:12px;font-size:12px}
+  #insp{gap:8px}#insp .card{max-height:62vh;width:auto;height:62vh}#insp .txt p{font-size:14px}#insp .txt b{font-size:17px}
+  #piano{justify-content:flex-start;padding:8px 0}
+  #piano .box{padding:10px 14px;gap:8px;width:min(900px,92vw)}
+  #piano .scene{width:min(100%,calc(34vh * 1.7778))}
+  #piano .keys{height:100px}#piano .b{height:62px}
+  #piano .msg{font-size:14px;min-height:0}
+  #piano .tip{font-size:12px}
+  #phone .ph{height:92vh;width:min(300px,46vh);margin-bottom:2vh;border-radius:30px}
+  #phone .lock{padding-top:40px}#phone .lock .hr{font-size:44px}#phone .lock .dt{margin-bottom:16px}
+  #phone .chat header{padding-top:30px}
+  #tipPill{bottom:14px;padding:9px 16px;font-size:13px}
+  #load .left{padding:18px 4vw}#load .left h2{font-size:34px}#load .left p{font-size:15px;min-height:0}
+  #fail{gap:12px}#fail .band{padding:14px 0}#fail .band b{font-size:52px}
+  #map{padding:10px 0}#map h2{font-size:26px}#mapSvg{width:min(900px,80vw)}
+  #tut .card{padding:12px 16px}#tut .card p{font-size:14px;margin:6px 0 8px}
+  #saves .box{padding:16px;max-height:94vh;overflow:auto}#saves .slot{padding:9px 14px}#saves h3{margin-bottom:10px}
+}
+
+/* o aviso de interação vira botão no celular: tocar nele interage */
+#prompt{pointer-events:auto;cursor:pointer}
+@media (max-width:600px){
+  #prompt{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 112px);max-width:88vw;text-align:center;font-size:14px;padding:10px 14px}
+  #pick img{object-fit:cover;object-position:38% 50%;height:52%;top:11%}
+  #tipPill{width:88vw;box-sizing:border-box}
+}
