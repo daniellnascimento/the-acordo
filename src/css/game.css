@@ -525,3 +525,14 @@ body.ov #pauseB{display:none}
 @media (max-height:500px){#pause .box{padding:16px;gap:7px}#pause button{padding:9px}}
 
 .kp .keys button.worn{background:radial-gradient(circle at 45% 40%,#3a3328,#1d1a16 70%);color:#e9dcc0;box-shadow:inset 0 0 10px #c8a86a66}
+
+.fc .lps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.fc .lp{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;min-width:64px;opacity:.7}
+.fc .lp i{width:18px;height:18px;border-radius:50%;background:#2a1012;border:2px solid #5a2025}
+.fc .lp.on{opacity:1}.fc .lp.on i{background:#3ddc84;border-color:#3ddc84;box-shadow:0 0 12px #3ddc84}
+.fc .sws{display:flex;gap:10px;justify-content:center;margin:8px 0 12px}
+.fc .sw{display:flex;flex-direction:column;align-items:center;gap:6px;background:#16191f;border:1px solid #444;border-radius:8px;padding:8px 10px;color:#ddd;font:600 13px "Rethink Sans";cursor:pointer}
+.fc .sw b{width:16px;height:34px;border-radius:4px;background:linear-gradient(#ddd 50%,#333 50%)}.fc .sw.dn b{background:linear-gradient(#333 50%,#ddd 50%)}
+.fc .fcb{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;font-size:13px}
+.fc .fcb .pri{background:#e8358a;border:0;color:#fff;border-radius:8px;padding:10px 14px;font:600 14px "Rethink Sans";cursor:pointer}
+.fc .esq{text-align:left;font:13px/1.6 "Special Elite",monospace;background:#e8e0c8;color:#2a2418;border-radius:4px;padding:8px 12px;margin:8px auto;max-width:360px;transform:rotate(-1deg)}.fc .esq s{opacity:.45}

@@ -30,7 +30,9 @@ function buildC3(P,s){ shell(P,0x2e3036);
     const cone=new THREE.Mesh(new THREE.CircleGeometry(4.2,32,-Math.PI/2-.45,.9),new THREE.MeshBasicMaterial({color:0xe8358a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); cone.rotation.x=-Math.PI/2; cone.position.y=.03; g.add(cone);
     return {g,head,led,cone,base,ph,x,z}; });
   // quadro de força na parede de fora da sala do Victor
-  box(.56,.78,.12,M(0x4a4f56,0x0a0a0a,.1),-7.2,1.35,-1.31,P); box(.5,.07,.13,M(0xf2c200),-7.2,1.67,-1.3,P); box(.08,.08,.02,M(0xff3355,0xff3355,1),-7.0,1.1,-1.24,P); }
+  box(.56,.78,.12,M(0x4a4f56,0x0a0a0a,.1),-7.2,1.35,-1.31,P); box(.5,.07,.13,M(0xf2c200),-7.2,1.67,-1.3,P); box(.08,.08,.02,M(0xff3355,0xff3355,1),-7.0,1.1,-1.24,P);
+  // caixa do extintor perto do elevador
+  box(.42,.8,.16,M(0x8a1018,0x200000,.2),2.6,1.1,-4.9,P); box(.16,.5,.16,M(0xd01820,0x300000,.3),2.6,1.0,-4.82,P); }
 function startCap3(resume,d){ S.cap=3; S.used={}; S.nexting=false; S.c3=S.c3||{}; enterScene('c3',buildC3); mood(.55,.45,.5,0xffa060); S.obj=5;
   raiP.g.visible=true; raiP.g.position.set(-.2,0,3.2); raiP.g.rotation.y=Math.PI; ivanP.g.visible=!!S.c3.bruno; if(S.c3.bruno){ ivanP.g.position.set(3.6,0,-.75); }
   if(S.c3.monitor){ openDoor('c3','victor'); } if(S.c3.tiOpen)openDoor('c3','ti');
@@ -43,7 +45,8 @@ function startCap3(resume,d){ S.cap=3; S.used={}; S.nexting=false; S.c3=S.c3||{}
   addHS('cofre',{at:V(-7.45,-2.2),spot:V(-6.6,-2.2),r:1.1,y:1.1,label:'olhar o cofre',on:()=>!!S.c3.monitor,done:()=>!!S.c3.cofre,lvl:'r',act:c3Cofre},[.8,.9,.7,.45,-7.45,-2.2]);
   addHS('proposta',{at:V(1.5,1.2),spot:V(1.5,2.1),r:1.1,y:1.2,label:S.c3.prop1?'olhar a proposta de novo':'olhar a mesa da Bianca',on:()=>!S.c3.prop2,act:c3Proposta},[1.8,1.1,.8,.6,1.8,1.1]);
   addHS('lounge',{at:V(-7.9,2.6),spot:V(-7.1,2.6),r:1.1,y:2.4,label:'ir até o piano do lounge',on:()=>!!S.c3.pc&&!S.c3.piano,act:c3Piano},[.3,2.2,1.4,1.1,-7.9,2.6]);
-  addHS('forca',{at:V(-7.2,-1.3),spot:V(-7.2,-.55),r:1.1,y:1.4,label:'abrir o quadro de força',on:()=>true,done:()=>true,lvl:'y',act:c3Forca},[.6,.8,.3,1.35,-7.2,-1.3]);
+  addHS('forca',{at:V(-7.2,-1.3),spot:V(-7.2,-.55),r:1.1,y:1.4,get label(){ return S.c3.forcaOn?'religar o quadro de força':'abrir o quadro de força'; },on:()=>true,done:()=>!S.c3.forcaOn,lvl:'y',act:c3Forca},[.6,.8,.3,1.35,-7.2,-1.3]);
+  addHS('extintor',{at:V(2.6,-4.85),spot:V(2.6,-4.1),r:1.1,y:1.3,label:'olhar o extintor',on:()=>true,done:()=>true,lvl:'y',act:c3Extintor},[.5,.9,.3,1.1,2.6,-4.85]);
   addHS('saida',{at:V(-.2,4.85),spot:V(-.2,4.2),r:1.2,y:1.6,label:'ir embora pela porta da frente',on:()=>!!S.c3.ready&&!S.c3.end,act:c3Saida},[1.2,2.2,.3,1.1,-.2,4.85]);
   addHS('servidor',{at:V(7.4,-2.3),spot:V(6.5,-2.3),r:1.1,y:1.1,label:'olhar o servidor secundário',on:()=>!!S.c3.tiOpen&&S.c3.p3===undefined,act:c3Servidor},[.5,.7,.6,.35,7.4,-2.3]);
   resetColl('c3'); SNAP3={INV:INV.slice(),integ:S.integ,ssd:S.ssd};
@@ -64,19 +67,39 @@ function c3Saida(){ const c=S.c3; c.end=1; const L=[{t:'Pego a mochila. A cadeir
   if(c.p4)L.push({t:'A voz do Victor ainda está na minha cabeça. "Você também, Caio."',th:1}); else if(S.ssd)L.push({t:'O SSD pesa no bolso. O áudio inteiro ainda está trancado.',th:1});
   L.push({t:S.safeOpen?'E o cofre ficou encostado, com a pasta lá dentro.':'E o cofre continua fechado. 0, 1, 3, 4. Falta a ordem.',th:1},{t:'Na portaria, o segurança mal levanta os olhos. O elevador desce devagar demais.',th:1},{t:'Hoje à noite eu volto. Com o andar vazio.',th:1});
   say(L,endCap3); }
-// Quadro de força: corta o cabo certo e as câmeras apagam por 30 segundos. Errou, o andar apaga e o capítulo recomeça.
-const FORCA=['Corredor','Ar','Câmeras','Rede'], FCOR=['#ff4d5e','#3d8bff','#ffd23a','#3ddc84'];
-function c3Forca(){ const c=S.c3; if(c.forca){ say([{t:'Já mexi aqui uma vez. Se as câmeras apagarem de novo, alguém lá em cima vai desconfiar.',th:1}]); return; }
-  const perm=[0,1,2,3].sort(()=>Math.random()-.5), X=[50,150,250,350];
-  const paths=perm.map((top,i)=>{ const x1=X[top], x2=X[i]; return `M${x1} 60 C ${x1} 140, ${x2+(i%2?60:-60)} 150, ${(x1+x2)/2} 190 S ${x2} 250, ${x2} 300`; });
-  panel(`<div class="fc"><h3>Quadro de força</h3><p class="bdq">Quatro disjuntores em cima, quatro cabos embaixo, tudo embolado. Um alicate esquecido na caixa. Cortar o cabo errado derruba o andar inteiro.</p>
-    <svg viewBox="0 0 400 340" class="fcs">${X.map((x,j)=>`<g><rect x="${x-44}" y="8" width="88" height="40" rx="6" fill="#1b1e23" stroke="#555"/><text x="${x}" y="33" text-anchor="middle" font-size="14" fill="#ddd">${FORCA[j]}</text></g>`).join('')}
-    ${paths.map((d,i)=>`<path d="${d}" stroke="${FCOR[i]}" stroke-width="7" fill="none" stroke-linecap="round" class="cb" data-i="${i}"/><path d="${d}" stroke="transparent" stroke-width="26" fill="none" class="hitc" data-i="${i}"/>`).join('')}
-    ${X.map((x,i)=>`<circle cx="${x}" cy="310" r="12" fill="${FCOR[i]}" stroke="#000" stroke-width="3"/>`).join('')}</svg><p class="kpm" id="fcM">Siga cada cabo com o dedo. Toque no cabo que você quer cortar.</p></div>`);
-  $('ovlB').querySelectorAll('.hitc').forEach(h=>{ h.onclick=()=>{ if(c.forca)return; c.forca=1; const i=+h.dataset.i, ok=perm[i]===2; $('ovlB').querySelector(`.cb[data-i="${i}"]`).classList.add('cut'); noise(.15,.1,4000);
-    if(ok){ $('fcM').textContent='Clique. Os LEDs vermelhos das câmeras apagam um por um.'; tone(220,0,.3,'sine',.06); setTimeout(()=>{ $('ovl')._close(); c.camOff=performance.now()+30000; say([{t:'Trinta segundos, no máximo, até o sistema religar sozinho. Agora ou nunca.',th:1}]); },1100); }
-    else { $('fcM').textContent='Faísca. Um estalo seco.'; noise(.8,.3,900); tone(55,0,1,'sawtooth',.15); const f=$('flashR'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),600); mood(.05,.05,.05,0x220000);
-      setTimeout(()=>{ $('ovl')._close(); say([{t:'O andar inteiro apaga. Só as luzes de emergência.',th:1},{n:'Bruno',t:'(no celular, lá de cima) Quem mexeu no quadro? Ninguém sai daí.'}],()=>fail('Cabo errado. O andar apagou e a segurança subiu.','chapter')); },1300); } }; }); }
+// Quadro de força (estilo Resident Evil): trancado com cadeado; a chave está escondida atrás do extintor.
+// Dentro, cinco disjuntores que ligam e desligam três circuitos cada. Só câmeras: 30 segundos. Câmeras e fechaduras: 20 segundos e as portas destravam.
+// Quando o tempo acabar, ele precisa ter voltado e religado o quadro, senão o Bruno descobre.
+const FCIRC=['Luz do andar','Ar','Câmeras','Fechaduras','Alarme'], FSW=[[0,2,3],[1,2,4],[0,1,3],[2,3,4],[0,4,1]];
+function closeDoor(key,name){ const d=SC[key].doors[name]; if(!d||!d.open)return; d.open=false; d.c.off=false; d.mesh.scale.x=1; d.mesh.position.x=d.x; d.lock.material.color.setHex(0xff3355); resetColl(key); }
+function c3Extintor(){ const c=S.c3; if(c.chaveF){ say([{t:'Só o extintor. A chave já está comigo.',th:1}]); return; }
+  if(!c.forcaVisto){ say([{t:'Um extintor vermelho na caixa de vidro. Nada de mais.',th:1}]); return; }
+  c.chaveF=1; say([{t:'"Onde o fogo não alcança." Atrás do extintor, colada com fita isolante...',th:1}],()=>pickup('chaveF')); }
+function c3Forca(){ const c=S.c3;
+  if(c.forcaOn){ c3Religar(); return; }
+  if(c.forca){ say([{t:'Já mexi aqui hoje. Se as câmeras caírem de novo, o Bruno vem direto pra cá.',th:1}]); return; }
+  if(!c.chaveF){ c.forcaVisto=1; say([{t:'O quadro de força. Trancado com um cadeado pequeno.',th:1},{t:'Na porta, um adesivo velho da manutenção: "Chave reserva: onde o fogo não alcança."',th:1}]); return; }
+  const st=[1,1,1,1,1]; let presses=0; const MAX=10;
+  const lamps=()=>FCIRC.map((n,i)=>`<div class="lp ${st[i]?'on':''}"><i></i>${n}</div>`).join('');
+  panel(`<div class="fc"><h3>Quadro de força</h3><p class="bdq">O cadeado abre. Cinco disjuntores sem etiqueta. Cada um liga e desliga três circuitos ao mesmo tempo. Se a luz do andar ou o alarme estiverem apagados quando você fechar o quadro, a segurança percebe na hora.</p>
+    <div class="esq"><b>Esquema da manutenção</b> (meio apagado pela umidade)<br>D1 · luz, câmeras, fechaduras<br>D2 · ar, câmeras, alarme<br>D3 · <s>????????</s><br>D4 · câmeras, fechaduras, alarme<br>D5 · luz, <s>?????</s>, alarme</div>
+    <div class="lps" id="fcL">${lamps()}</div><div class="sws">${FSW.map((w,i)=>`<button class="sw" data-i="${i}"><b></b>D${i+1}</button>`).join('')}</div>
+    <p class="kpm" id="fcM">Só as câmeras apagadas: 30 segundos. Câmeras e fechaduras: 20 segundos, com as portas destravadas. Depois, volte aqui e religue antes do tempo acabar.</p>
+    <div class="fcb"><span id="fcP">0/${MAX} manobras</span><button id="fcGo" class="pri">Fechar o quadro</button></div></div>`);
+  const upd=()=>{ $('fcL').innerHTML=lamps(); $('fcP').textContent=presses+'/'+MAX+' manobras'; };
+  $('ovlB').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{ if(presses>=MAX)return; presses++; b.classList.toggle('dn'); FSW[+b.dataset.i].forEach(k=>st[k]^=1); tone(180,0,.06,'square',.06); noise(.05,.05,3000); upd();
+    if(presses>=MAX)$('fcM').textContent='O disjuntor geral esquentou. Não dá pra mexer mais: feche o quadro.'; });
+  $('fcGo').onclick=()=>{ const off=FCIRC.map((n,i)=>!st[i]); if(off.every(v=>!v)){ $('ovl')._close(); return; }
+    c.forca=1; $('ovl')._close();
+    if(off[0]||off[4]){ noise(.8,.3,900); tone(55,0,1,'sawtooth',.15); const f=$('flashR'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),600); if(off[0])mood(.05,.05,.05,0x220000);
+      say([{t:off[0]?'O andar inteiro apaga. Só as luzes de emergência.':'Um bipe agudo: o alarme acusou falha no painel.',th:1},{n:'Bruno',t:'(no celular, lá de cima) Quem mexeu no quadro? Ninguém sai daí.'}],()=>fail('O quadro de força denunciou você. A segurança subiu.','chapter')); return; }
+    if(!off[2]){ say([{t:'As câmeras continuam com o LED vermelho piscando. Não adiantou nada. E agora o quadro ficou mexido.',th:1}]); c.forcaOn=1; c.camOff=0; c.forcaFim=performance.now()+20000; return; }
+    const both=off[3]; c.forcaOn=1; c.camOff=performance.now()+(both?20000:30000); c.forcaFim=c.camOff; c.fech=both;
+    if(both){ ['victor','ti'].forEach(n=>{ if(!SC.c3.doors[n].open){ openDoor('c3',n); (c.fechAbriu=c.fechAbriu||[]).push(n); } }); }
+    tone(220,0,.3,'sine',.06); say([{t:both?'Câmeras e fechaduras apagadas. As portas destravam com um clique. Vinte segundos.':'As câmeras apagam uma por uma. Trinta segundos.',th:1},{t:'Depois disso eu preciso estar de volta aqui e religar tudo, senão o Bruno vê o painel piscando lá em cima.',th:1}]); }; }
+function c3Religar(){ const c=S.c3; c.forcaOn=0; c.camOff=0; c.camBack=1; tone(440,0,.15,'sine',.06); tone(660,.12,.2,'sine',.06);
+  (c.fechAbriu||[]).forEach(n=>{ if(!(n==='victor'&&c.monitor)&&!(n==='ti'&&c.tiOpen))closeDoor('c3',n); }); c.fechAbriu=[];
+  say([{t:'Religo os disjuntores na ordem. O LED das câmeras volta a piscar. Ninguém viu nada.',th:1}]); }
 function c3Monitor(){ say([{t:'Câmera 03. Sexta, 14/03, 21h40. O Victor entra na sala de reunião.',th:1},{t:'Às 21h46, outra pessoa entra. A imagem treme e começa a se desfazer.',th:1,fx:()=>noise(1.2,.12,900)}],()=>
   decide('A gravação está corrompendo.',[{t:'Tentar recuperar o rosto agora'},{t:'Copiar o arquivo primeiro'}],i=>{ S.c3.d7=i; S.c3.monitor=1;
     const after=()=>say([{t:'18h. Metade das lâmpadas apaga de uma vez.',th:1,fx:()=>{ tone(60,0,.4,'square',.12); mood(.38,.3,.25,0xff9050); }},{t:'Lá no fundo, a fechadura da sala do Victor pisca verde. O sistema da limpeza liberou o andar.',th:1,fx:()=>openDoor('c3','victor')}],c3Check);
@@ -121,8 +144,8 @@ function setHeat(v,label){ heat=Math.max(0,Math.min(1,v)); const w=$('wanted'); 
 function cap3Frame(now){ const s=SC.c3; if(!s)return; const c=S.c3||{}, st=c.stealth, dt=Math.min(.1,(now-(heatT||now))/1000); heatT=now;
   if(s.mon)s.mon.material.emissiveIntensity=.25+Math.random()*.15;
   const live=S.state==='play'&&!S.busy&&S.cap===3, p=caio.g.position; let seen=false;
-  const off=(c.camOff||0)>now, co=$('camOff'); if(co){ co.classList.toggle('on',off&&S.cap===3); if(off)co.querySelector('b').textContent='0:'+String(Math.ceil((c.camOff-now)/1000)).padStart(2,'0'); }
-  if(c.camOff&&!off&&!c.camBack){ c.camBack=1; if(S.cap===3)toast2('As câmeras religaram.'); }
+  const off=(c.camOff||0)>now, co=$('camOff'); if(co){ co.classList.toggle('on',off&&S.cap===3); if(off)co.querySelector('b').textContent='0:'+String(Math.ceil((c.camOff-now)/1000)).padStart(2,'0'); co.querySelector('span').textContent=c.fech?'Câmeras e portas · volte e religue':'Câmeras desligadas · volte e religue'; }
+  if(c.forcaOn&&now>c.forcaFim&&S.cap===3&&S.state==='play'&&!S.busy){ c.forcaOn=0; S.busy=true; phoneMsg({from:'Bruno',text:'O painel do quadro de força tá piscando aqui em cima. Quem tá aí embaixo?'},()=>say([{t:'Não deu tempo de religar.',th:1}],()=>fail('Você não religou o quadro a tempo e o Bruno descobriu.','chapter'))); }
   const zone=off?null:C3_ZONES.find(z=>z.on()&&p.x>z.x1&&p.x<z.x2&&p.z>z.z1&&p.z<z.z2);
   s.cams.forEach(cm=>{ const a=cm.base+Math.sin(now/1400+cm.ph)*.85; cm.head.rotation.y=a-cm.base; cm.g.rotation.y=cm.base; cm.cone.rotation.z=a-cm.base;
     const want=off?0:st?.32:zone?.22:.16; cm.cone.material.opacity+=(want-cm.cone.material.opacity)*.08; cm.led.material.color.setHex(Math.sin(now/220)>0?0xff2244:0x330008);

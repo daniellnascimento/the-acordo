@@ -220,15 +220,23 @@ async def main():
                 await pg.click(f'#ovlB .keys button[data-k="{k}"]'); await pg.wait_for_timeout(120)
             await pg.wait_for_timeout(1500); await adv()
             if not await pg.evaluate('__t.S.safeOpen'): problema('cofre não abriu com 1403 no capítulo 3')
-        # quadro de força: corta o cabo que sai do disjuntor das câmeras
+        # quadro de força: trancado, chave atrás do extintor, disjuntores D1 a D4 (câmeras e fechaduras), depois religar
+        await usar('forca'); await usar('extintor')
+        if not await pg.evaluate("__t.S.c3.chaveF"): problema('a chave do quadro não estava atrás do extintor')
         r = await usar('forca')
         if r == 'ovl':
+            for i in [0, 1, 2, 3]:
+                await pg.click(f'#ovlB .sw[data-i="{i}"]'); await pg.wait_for_timeout(150)
             await pg.screenshot(path=f'{ROOT}/jg_c3_forca.png')
-            await pg.evaluate("()=>{const h=[...document.querySelectorAll('#ovlB .hitc')].find(p=>p.getAttribute('d').startsWith('M250 '));h.dispatchEvent(new MouseEvent('click',{bubbles:true}))}")
-            await pg.wait_for_timeout(1600); await adv()
-            off = await pg.evaluate("__t.S.c3.camOff>performance.now()"); nota(f'  câmeras desligadas pelo quadro de força: {off}')
+            await pg.click('#fcGo'); await pg.wait_for_timeout(600); await adv()
+            st3 = await pg.evaluate("[__t.S.c3.camOff>performance.now(), !!__t.S.c3.fech, __t.SC.c3.doors.ti.open]")
+            nota(f'  quadro: câmeras desligadas={st3[0]}, fechaduras={st3[1]}, porta da TI aberta={st3[2]}')
             await pg.screenshot(path=f'{ROOT}/jg_c3_camoff.png')
-            if not off: problema('quadro de força não desligou as câmeras')
+            if not (st3[0] and st3[1] and st3[2]): problema('quadro de força não desligou câmeras e fechaduras')
+            await usar('forca')
+            st4 = await pg.evaluate("[__t.S.c3.forcaOn, __t.S.c3.camOff>performance.now(), __t.SC.c3.doors.ti.open]")
+            nota(f'  depois de religar: ligado={st4[0]}, câmeras off={st4[1]}, TI aberta={st4[2]}')
+            if st4[0] or st4[1]: problema('religar o quadro não voltou as câmeras')
         await usar('lounge')
         await usar('elisa')
         stealth = await pg.evaluate('__t.S.c3.stealth')

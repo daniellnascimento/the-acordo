@@ -99,6 +99,7 @@ function loading(cb,quick){ S.state='load'; S.loadReady=false; const L=$('lart')
 const ITEMS={msg:{n:'Mensagem anônima',img:'art/re_msg.jpg',d:'Chegou às 8h41, assim que eu pisei no lounge. Número desconhecido: "Um de vocês já sabia."'},
  ssd:{n:'SSD externo',img:'art/re_ssd.jpg',d:'Estava preso com fita atrás do piano do Bruno. Na fita, uma lua desenhada à caneta. Ainda não dá pra ver o que tem dentro.'},
  cracha:{n:'Crachá do Victor',img:'art/re_cracha.jpg',d:'Achado entre as almofadas do sofá. Última passagem na catraca: 2h14 da madrugada.'},
+ chaveF:{n:'Chave do quadro de força',img:'art/re_chave.jpg',d:'Estava colada atrás do extintor, perto do elevador. Abre o cadeado do quadro de força do lado da sala do Victor.'},
  chave:{n:'Chave do armário 3',img:'art/re_chave.jpg',d:'Estava enterrada no vaso do lounge. De quem é o armário 3?'},
  papel:{n:'Papel com 14 · 03',img:'art/re_papel.jpg',d:'Saiu de dentro da tecla desafinada do piano. Catorze de março? Ou uma senha?'},
  bilhete:{n:'Bilhete assinado por B.',img:'art/re_bilhete.jpg',d:'Atrás da foto da festa: "V., não assina a exceção sem falar comigo antes. — B."'}};
