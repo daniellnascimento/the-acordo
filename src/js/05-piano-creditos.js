@@ -66,26 +66,11 @@ function phoneMsg(o,cb){ const ph=$('phone'), nt=ph.querySelector('.nt'), hint=p
     else if(step===2){ step=0; ph.classList.remove('on'); setTimeout(()=>{ ph.classList.add('hide'); S.state=prev==='phone'?'play':prev; cb&&cb(); },450); } };
   S.phoneNext=()=>ph.onclick(); }
 function phoneIntro(cb){ phoneMsg({from:'Número desconhecido',text:'Um de vocês já sabia.',hora:'8:41',relogio:'8:41'},()=>{ S.busy=false; pickup('msg',()=>say([{t:'"Um de vocês já sabia." Sem nome, sem foto. Só isso.',th:1},{t:'Quem mais recebeu essa mensagem?',th:1,fx:clue}],cb)); }); }
-$('bAgain').onclick=()=>location.reload();
 /* ---------- créditos e pós-créditos (prévia) ---------- */
-const CAST2=[['lucas','Caio Morelli','Parcerias','Lucas Belber'],['luanna','Lara Nogueira','SDR','Luanna'],['beatriz','Bianca Ferraz','Closer','Beatriz Silva'],['julia','Nina Duarte','Analista de marketing','Julia'],['gustavo','Victor Salles','Coordenador de vendas','Gustavo Prianti'],['raissa','Elisa Martins','RevOps','Raissa Rios'],['juliab','Sofia Alencar','Visual designer','Júlia Bueno'],['ivan','Bruno Valente','Cofundador e CTO','Ivan'],['danilo','Ricardo Hayashi','CEO e fundador','Danilo']];
-function creditsMusic(){ const a=new Audio('snd/creditos.mp3'); a.preload='auto'; let g=null;
-  try{ const s=A.createMediaElementSource(a); g=A.createGain(); g.gain.value=1; s.connect(g); g.connect(mus); }catch(e){}
-  a.play().catch(()=>{}); return ()=>{ if(g)g.gain.setTargetAtTime(0,A.currentTime,1.2); else a.volume=0; setTimeout(()=>a.pause(),5000); }; }
 
-function playEnding(){ stopMenu(); $('title').classList.add('hide'); const c=$('credits'); c.classList.remove('hide'); S.state='credits';
-  $('roll').innerHTML=`<h1 style="font-size:clamp(70px,11vw,130px);margin-bottom:40px"><span class="lg"><span class="the">The</span><span class="ac">acordo</span><span class="cf">Confidencial</span></span></h1><p class="lead">The Acordo é uma história de ficção. A L.A. Group, os personagens e tudo o que aconteceu naquela segunda-feira foram inventados, inspirados em pessoas reais.</p><div class="sec neon">elenco</div><div class="cast">${CAST2.map(p=>`<div><img src="art/f_${p[0]}.jpg" alt=""><b>${p[1]}</b><span>${p[2]}</span><em>${['Lara Nogueira','Bianca Ferraz','Nina Duarte','Elisa Martins','Sofia Alencar'].includes(p[1])?'Inspirada':'Inspirado'} em ${p[3]}</em></div>`).join('')}</div>
-   <p class="lead">Nenhum dos personagens existe de verdade. Mas cada um deles carrega um pouquinho de alguém que existe.</p>
-   <div class="sec neon">equipe</div><div class="staff"><div><span>Criação, direção criativa, direção de arte e direção de som</span><b>Daniel Nascimento</b></div><div><span>Roteiro</span><b>Luanna</b></div><div><span>Música dos créditos</span><b>At Night With Closed Eyes<small style="display:block;font-weight:400;opacity:.75;margin-top:4px">Escrita e tocada por Ivan Seidel</small></b></div></div>
-   <div class="q">Qualquer semelhança com pessoas reais não é mera coincidência.</div>`;
-  const stop=creditsMusic(), roll=$('roll'); roll.style.transition='none'; roll.style.transform='translateY(0)'; requestAnimationFrame(()=>{ const H=roll.scrollHeight+innerHeight; const dur=Math.round(H/60); roll.style.transition=`transform ${dur}s linear`; roll.style.transform=`translateY(-${H}px)`; setTimeout(()=>{ stop(); postCredits(); },dur*1000+800); });
-   }
-function postCredits(){ const p=$('post'), m=$('mon'); setTimeout(()=>{ // computador ligando
-    noise(2.5,.03,600,mus); tone(880,1.2,.15,'square',.05,sfx); tone(1320,1.4,.12,'square',.04,sfx); p.classList.add('on'); },3000);
-  setTimeout(()=>m.querySelector('.fold').style.opacity=1,5200); setTimeout(()=>{ key(1); m.querySelector('.win').style.opacity=1; },7400);
-  setTimeout(()=>{ const t='Todos fizeram exatamente o que esperávamos.'; let i=0; const iv=setInterval(()=>{ $('pmsg2').textContent=t.slice(0,++i); if(t[i-1]!==' ')key(); if(i>=t.length)clearInterval(iv); },120); },9600);
-  setTimeout(()=>{ m.querySelector('.win').style.opacity=0; m.classList.add('zoom'); tone(41.2,0,6,'sawtooth',.08,mus); },16500);
-  setTimeout(()=>{ m.style.opacity=0; m.style.transition='opacity 1s'; $('last').style.opacity=1; tone(41.2,0,5,'sine',.4,mus); },21500);
-  setTimeout(()=>{ $('last').style.opacity=0; },27500); setTimeout(()=>location.reload(),31000); }
-$('bEnd').onclick=playEnding;
+
+
+
+
+
 $('bNext').onclick=()=>{ if(S.nexting||$('map').classList.contains('hide'))return; S.nexting=true; const n=(S.cap||1)+1; $('mtip').style.opacity=0; $('map').classList.add('hide'); loading(()=>{ S.nexting=false; if(START[n])START[n](); },true); };

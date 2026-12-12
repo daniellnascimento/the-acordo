@@ -168,13 +168,13 @@ function renderMap(N,E,last,MSG){
   let s=`<defs><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   s+=E.map(([a,b,on],i)=>`<path class="ed" id="e${i}" d="${path(a,b)}" stroke="${on?'#00b7ac':'#ffffff26'}" stroke-width="${on?3:2}" ${on?'filter="url(#gl)"':''}/>`).join('');
   s+=Object.entries(N).map(([k,n])=>`<g class="nd" id="n${k}"><rect x="${n.x-W/2}" y="${n.y-H/2}" width="${W}" height="${H}" rx="6" fill="${n.on?'#0b2624':'#0d0f12'}" stroke="${n.on?(k===last?'#e8358a':'#00b7ac'):'#ffffff30'}" stroke-width="${n.on?2:1.5}" ${n.on?'':'stroke-dasharray="5 5"'} ${n.on?'filter="url(#gl)"':''}/>${n.on?`<text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-family="Rethink Sans" font-weight="600" font-size="15" fill="#fff">${n.t}</text>`:lock(n.x-30,n.y)+`<text x="${n.x+10}" y="${n.y+5}" text-anchor="middle" font-family="Rethink Sans" font-size="15" fill="#ffffff70">???</text>`}</g>`).join('');
-  const svg=$('mapSvg'); svg.innerHTML=s; $('map').classList.remove('hide'); $('mnext').style.opacity=0; $('bAgain').style.opacity=0; $('bNext').style.opacity=0; $('mbarF').style.width='0';
+  const svg=$('mapSvg'); svg.innerHTML=s; $('map').classList.remove('hide'); $('mnext').style.opacity=0; $('bNext').style.opacity=0; $('mbarF').style.width='0';
   E.forEach((_,i)=>{const p=$('e'+i),L=p.getTotalLength();p.style.strokeDasharray=E[i][2]?L:'5 6';p.style.strokeDashoffset=E[i][2]?L:0;p.style.opacity=E[i][2]?1:0;});
   // revela coluna por coluna, do início ao fim: o que foi feito e o que ficou bloqueado
   const cols=[...new Set(Object.values(N).map(n=>n.x))].sort((a,b)=>a-b), total=Object.keys(N).length; let ci=0, shown=0;
   svg.querySelectorAll('.nd').forEach(g=>{ const k=g.id.slice(1); if(!N[k].on)g.classList.add('lk'); });
   const tip=$('mtip'); svg.onmousemove=e=>{ const g=e.target.closest('.lk.on'); if(g){tip.textContent='Você poderia ter feito outra coisa aqui.';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';tip.style.opacity=1;} else tip.style.opacity=0; };
-  const tickNode=()=>{ if(ci>=cols.length){ tone(98,0,1.6,'sawtooth',.06,mus); setTimeout(()=>{ clue(); $('mbarF').style.width='100%'; $('mnext').textContent=MSG; $('mnext').style.opacity=1; setTimeout(()=>{$('bNext').style.opacity=1;$('bAgain').style.opacity=1;},900); },700); return; }
+  const tickNode=()=>{ if(ci>=cols.length){ tone(98,0,1.6,'sawtooth',.06,mus); setTimeout(()=>{ clue(); $('mbarF').style.width='100%'; $('mnext').textContent=MSG; $('mnext').style.opacity=1; setTimeout(()=>{$('bNext').style.opacity=1;},900); },700); return; }
     const x=cols[ci++], keys=Object.keys(N).filter(k=>N[k].x===x);
     E.forEach((ed,i)=>{ if(N[ed[1]].x!==x)return; const p=$('e'+i); if(ed[2]){p.style.strokeDashoffset=0;} else {p.style.transition='opacity .5s';p.style.opacity=1;} });
     noise(.08,.04,3000);

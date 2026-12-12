@@ -1,5 +1,8 @@
 /* ---------- fluxo ---------- */
-function toTitle(){ if(S.state!=='splash')return; S.state='title'; audio(); A.resume&&A.resume(); menuMusic(); $('splash').classList.add('hide'); $('title').classList.remove('hide'); const d=loadSave(); $('bCont').classList.toggle('hide',!d); if(d)$('bCont').innerHTML='Continuar <small style="opacity:.6;font-size:.75em">· capítulo '+(d.cap||1)+(d.done?' concluído':'')+'</small>'; }
+function toTitle(){ if(S.state!=='splash')return; S.state='title'; audio(); A.resume&&A.resume(); menuMusic(); $('splash').classList.add('hide'); $('title').classList.remove('hide'); const d=loadSave(); $('bCont').classList.toggle('hide',!d);
+  // Sem volta: com uma partida em andamento só existe Continuar. Novo jogo volta a aparecer quando a história termina.
+  $('bNew').classList.toggle('hide',!!d);
+  if(d)$('bCont').innerHTML='Continuar <small style="opacity:.6;font-size:.75em">· capítulo '+(d.cap||1)+'</small>'; }
 /* ---------- salvamento automático ---------- */
 const SAVE_KEY='theacordo.save', SAVE_FIELDS=['cap','c2','c3','c4','c5','piano','d3','talked','ssd','marks','bonus','board','badge','key','obj','d1','d2','integ','lAsked','left','choice'];
 let lastSig='';

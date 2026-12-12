@@ -386,7 +386,7 @@ body.wasted #c{transition:filter 2.6s ease-out,transform 6s ease-out;filter:gray
 <div id="title" class="layer hide">
   <h1><span class="lg"><span class="the">The</span><span class="ac">acordo</span><span class="cf">Confidencial</span></span></h1>
   <p>O segredo da última reunião</p>
-  <nav><button id="bCont" class="hide">Continuar</button><button id="bNew">Novo jogo</button><button id="bCfg">Configurações</button><button id="bEnd">Prévia do final</button></nav>
+  <nav><button id="bCont" class="hide">Continuar</button><button id="bNew">Novo jogo</button><button id="bCfg">Configurações</button></nav>
   <small style="margin-top:26px">Protótipo · lounge</small>
 </div>
 
@@ -424,7 +424,7 @@ body.wasted #c{transition:filter 2.6s ease-out,transform 6s ease-out;filter:gray
 <div id="dlg" class="hide"><img id="dPic" alt=""><div><div id="dName"></div><div id="dText"></div></div><div id="dMore">›</div></div>
 
 <div id="dec" class="layer hide"><div class="box"><div id="dQ"></div><div id="dOpts"></div><div id="bar"><div id="barF"></div></div></div><div id="hes" class="hide">Você hesitou.</div></div>
-<div id="map" class="layer hide"><div class="hd"><div class="kick neon">capítulo 1</div><h2>A transferência</h2><div class="pct" id="pct">0% concluído</div></div><svg id="mapSvg" viewBox="0 0 1000 520"></svg><div id="mbar"><div id="mbarF"></div></div><div id="mnext"></div><div class="row" style="display:flex;gap:10px"><button id="bNext">Próximo capítulo</button><button id="bAgain">Jogar de novo</button></div><div id="mtip"></div></div>
+<div id="map" class="layer hide"><div class="hd"><div class="kick neon">capítulo 1</div><h2>A transferência</h2><div class="pct" id="pct">0% concluído</div></div><svg id="mapSvg" viewBox="0 0 1000 520"></svg><div id="mbar"><div id="mbarF"></div></div><div id="mnext"></div><div class="row" style="display:flex;gap:10px"><button id="bNext">Próximo capítulo</button></div><div id="mtip"></div></div>
 <div id="chap2" class="layer hide"><div class="ck neon">capítulo 2</div><div class="ct">Todos têm segredos</div><div class="cs" id="c2s"></div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -771,13 +771,13 @@ function renderMap(N,E,last,MSG){
   let s=`<defs><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   s+=E.map(([a,b,on],i)=>`<path class="ed" id="e${i}" d="${path(a,b)}" stroke="${on?'#00b7ac':'#ffffff26'}" stroke-width="${on?3:2}" ${on?'filter="url(#gl)"':''}/>`).join('');
   s+=Object.entries(N).map(([k,n])=>`<g class="nd" id="n${k}"><rect x="${n.x-W/2}" y="${n.y-H/2}" width="${W}" height="${H}" rx="6" fill="${n.on?'#0b2624':'#0d0f12'}" stroke="${n.on?(k===last?'#e8358a':'#00b7ac'):'#ffffff30'}" stroke-width="${n.on?2:1.5}" ${n.on?'':'stroke-dasharray="5 5"'} ${n.on?'filter="url(#gl)"':''}/>${n.on?`<text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-family="Rethink Sans" font-weight="600" font-size="15" fill="#fff">${n.t}</text>`:lock(n.x-30,n.y)+`<text x="${n.x+10}" y="${n.y+5}" text-anchor="middle" font-family="Rethink Sans" font-size="15" fill="#ffffff70">???</text>`}</g>`).join('');
-  const svg=$('mapSvg'); svg.innerHTML=s; $('map').classList.remove('hide'); $('mnext').style.opacity=0; $('bAgain').style.opacity=0; $('bNext').style.opacity=0; $('mbarF').style.width='0';
+  const svg=$('mapSvg'); svg.innerHTML=s; $('map').classList.remove('hide'); $('mnext').style.opacity=0; $('bNext').style.opacity=0; $('mbarF').style.width='0';
   E.forEach((_,i)=>{const p=$('e'+i),L=p.getTotalLength();p.style.strokeDasharray=E[i][2]?L:'5 6';p.style.strokeDashoffset=E[i][2]?L:0;p.style.opacity=E[i][2]?1:0;});
   // revela coluna por coluna, do início ao fim: o que foi feito e o que ficou bloqueado
   const cols=[...new Set(Object.values(N).map(n=>n.x))].sort((a,b)=>a-b), total=Object.keys(N).length; let ci=0, shown=0;
   svg.querySelectorAll('.nd').forEach(g=>{ const k=g.id.slice(1); if(!N[k].on)g.classList.add('lk'); });
   const tip=$('mtip'); svg.onmousemove=e=>{ const g=e.target.closest('.lk.on'); if(g){tip.textContent='Você poderia ter feito outra coisa aqui.';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';tip.style.opacity=1;} else tip.style.opacity=0; };
-  const tickNode=()=>{ if(ci>=cols.length){ tone(98,0,1.6,'sawtooth',.06,mus); setTimeout(()=>{ clue(); $('mbarF').style.width='100%'; $('mnext').textContent=MSG; $('mnext').style.opacity=1; setTimeout(()=>{$('bNext').style.opacity=1;$('bAgain').style.opacity=1;},900); },700); return; }
+  const tickNode=()=>{ if(ci>=cols.length){ tone(98,0,1.6,'sawtooth',.06,mus); setTimeout(()=>{ clue(); $('mbarF').style.width='100%'; $('mnext').textContent=MSG; $('mnext').style.opacity=1; setTimeout(()=>{$('bNext').style.opacity=1;},900); },700); return; }
     const x=cols[ci++], keys=Object.keys(N).filter(k=>N[k].x===x);
     E.forEach((ed,i)=>{ if(N[ed[1]].x!==x)return; const p=$('e'+i); if(ed[2]){p.style.strokeDashoffset=0;} else {p.style.transition='opacity .5s';p.style.opacity=1;} });
     noise(.08,.04,3000);
@@ -786,7 +786,10 @@ function renderMap(N,E,last,MSG){
   tone(55,0,2,'sine',.3,mus); setTimeout(tickNode,700); }
 
 /* ---------- fluxo ---------- */
-function toTitle(){ if(S.state!=='splash')return; S.state='title'; audio(); A.resume&&A.resume(); menuMusic(); $('splash').classList.add('hide'); $('title').classList.remove('hide'); const d=loadSave(); $('bCont').classList.toggle('hide',!d); if(d)$('bCont').innerHTML='Continuar <small style="opacity:.6;font-size:.75em">· capítulo '+(d.cap||1)+(d.done?' concluído':'')+'</small>'; }
+function toTitle(){ if(S.state!=='splash')return; S.state='title'; audio(); A.resume&&A.resume(); menuMusic(); $('splash').classList.add('hide'); $('title').classList.remove('hide'); const d=loadSave(); $('bCont').classList.toggle('hide',!d);
+  // Sem volta: com uma partida em andamento só existe Continuar. Novo jogo volta a aparecer quando a história termina.
+  $('bNew').classList.toggle('hide',!!d);
+  if(d)$('bCont').innerHTML='Continuar <small style="opacity:.6;font-size:.75em">· capítulo '+(d.cap||1)+'</small>'; }
 /* ---------- salvamento automático ---------- */
 const SAVE_KEY='theacordo.save', SAVE_FIELDS=['cap','c2','c3','c4','c5','piano','d3','talked','ssd','marks','bonus','board','badge','key','obj','d1','d2','integ','lAsked','left','choice'];
 let lastSig='';
@@ -991,28 +994,13 @@ function phoneMsg(o,cb){ const ph=$('phone'), nt=ph.querySelector('.nt'), hint=p
     else if(step===2){ step=0; ph.classList.remove('on'); setTimeout(()=>{ ph.classList.add('hide'); S.state=prev==='phone'?'play':prev; cb&&cb(); },450); } };
   S.phoneNext=()=>ph.onclick(); }
 function phoneIntro(cb){ phoneMsg({from:'Número desconhecido',text:'Um de vocês já sabia.',hora:'8:41',relogio:'8:41'},()=>{ S.busy=false; pickup('msg',()=>say([{t:'"Um de vocês já sabia." Sem nome, sem foto. Só isso.',th:1},{t:'Quem mais recebeu essa mensagem?',th:1,fx:clue}],cb)); }); }
-$('bAgain').onclick=()=>location.reload();
 /* ---------- créditos e pós-créditos (prévia) ---------- */
-const CAST2=[['lucas','Caio Morelli','Parcerias','Lucas Belber'],['luanna','Lara Nogueira','SDR','Luanna'],['beatriz','Bianca Ferraz','Closer','Beatriz Silva'],['julia','Nina Duarte','Analista de marketing','Julia'],['gustavo','Victor Salles','Coordenador de vendas','Gustavo Prianti'],['raissa','Elisa Martins','RevOps','Raissa Rios'],['juliab','Sofia Alencar','Visual designer','Júlia Bueno'],['ivan','Bruno Valente','Cofundador e CTO','Ivan'],['danilo','Ricardo Hayashi','CEO e fundador','Danilo']];
-function creditsMusic(){ const a=new Audio('snd/creditos.mp3'); a.preload='auto'; let g=null;
-  try{ const s=A.createMediaElementSource(a); g=A.createGain(); g.gain.value=1; s.connect(g); g.connect(mus); }catch(e){}
-  a.play().catch(()=>{}); return ()=>{ if(g)g.gain.setTargetAtTime(0,A.currentTime,1.2); else a.volume=0; setTimeout(()=>a.pause(),5000); }; }
 
-function playEnding(){ stopMenu(); $('title').classList.add('hide'); const c=$('credits'); c.classList.remove('hide'); S.state='credits';
-  $('roll').innerHTML=`<h1 style="font-size:clamp(70px,11vw,130px);margin-bottom:40px"><span class="lg"><span class="the">The</span><span class="ac">acordo</span><span class="cf">Confidencial</span></span></h1><p class="lead">The Acordo é uma história de ficção. A L.A. Group, os personagens e tudo o que aconteceu naquela segunda-feira foram inventados, inspirados em pessoas reais.</p><div class="sec neon">elenco</div><div class="cast">${CAST2.map(p=>`<div><img src="art/f_${p[0]}.jpg" alt=""><b>${p[1]}</b><span>${p[2]}</span><em>${['Lara Nogueira','Bianca Ferraz','Nina Duarte','Elisa Martins','Sofia Alencar'].includes(p[1])?'Inspirada':'Inspirado'} em ${p[3]}</em></div>`).join('')}</div>
-   <p class="lead">Nenhum dos personagens existe de verdade. Mas cada um deles carrega um pouquinho de alguém que existe.</p>
-   <div class="sec neon">equipe</div><div class="staff"><div><span>Criação, direção criativa, direção de arte e direção de som</span><b>Daniel Nascimento</b></div><div><span>Roteiro</span><b>Luanna</b></div><div><span>Música dos créditos</span><b>At Night With Closed Eyes<small style="display:block;font-weight:400;opacity:.75;margin-top:4px">Escrita e tocada por Ivan Seidel</small></b></div></div>
-   <div class="q">Qualquer semelhança com pessoas reais não é mera coincidência.</div>`;
-  const stop=creditsMusic(), roll=$('roll'); roll.style.transition='none'; roll.style.transform='translateY(0)'; requestAnimationFrame(()=>{ const H=roll.scrollHeight+innerHeight; const dur=Math.round(H/60); roll.style.transition=`transform ${dur}s linear`; roll.style.transform=`translateY(-${H}px)`; setTimeout(()=>{ stop(); postCredits(); },dur*1000+800); });
-   }
-function postCredits(){ const p=$('post'), m=$('mon'); setTimeout(()=>{ // computador ligando
-    noise(2.5,.03,600,mus); tone(880,1.2,.15,'square',.05,sfx); tone(1320,1.4,.12,'square',.04,sfx); p.classList.add('on'); },3000);
-  setTimeout(()=>m.querySelector('.fold').style.opacity=1,5200); setTimeout(()=>{ key(1); m.querySelector('.win').style.opacity=1; },7400);
-  setTimeout(()=>{ const t='Todos fizeram exatamente o que esperávamos.'; let i=0; const iv=setInterval(()=>{ $('pmsg2').textContent=t.slice(0,++i); if(t[i-1]!==' ')key(); if(i>=t.length)clearInterval(iv); },120); },9600);
-  setTimeout(()=>{ m.querySelector('.win').style.opacity=0; m.classList.add('zoom'); tone(41.2,0,6,'sawtooth',.08,mus); },16500);
-  setTimeout(()=>{ m.style.opacity=0; m.style.transition='opacity 1s'; $('last').style.opacity=1; tone(41.2,0,5,'sine',.4,mus); },21500);
-  setTimeout(()=>{ $('last').style.opacity=0; },27500); setTimeout(()=>location.reload(),31000); }
-$('bEnd').onclick=playEnding;
+
+
+
+
+
 $('bNext').onclick=()=>{ if(S.nexting||$('map').classList.contains('hide'))return; S.nexting=true; const n=(S.cap||1)+1; $('mtip').style.opacity=0; $('map').classList.add('hide'); loading(()=>{ S.nexting=false; if(START[n])START[n](); },true); };
 
 /* ================= capítulo 2 · Todos têm segredos ================= */
