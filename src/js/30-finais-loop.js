@@ -26,11 +26,21 @@ function scanFrame(now){ const L=$('scanL'); if(!S.scanOn){ if(SCAN_PTS.length){
     const p=ppl?(h.npc?h.npc.g.position:lara.g.position):h.at; pts.push([p.x,ppl?1.5:(h.y||1.2),p.z,ppl?'b':(h.lvl||'y')]); }
   while(SCAN_PTS.length<pts.length){ const d=document.createElement('i'); L.appendChild(d); SCAN_PTS.push(d); }
   SCAN_PTS.forEach((d,i)=>{ const q=pts[i]; if(!q){ d.style.display='none'; return; } const v=new THREE.Vector3(q[0],q[1],q[2]).project(cam); d.style.display=v.z<1?'block':'none'; d.className=q[3]; d.style.left=((v.x+1)/2*innerWidth)+'px'; d.style.top=((1-v.y)/2*innerHeight)+'px'; d.style.opacity=k>.85?(1-k)/.15:1; }); }
+/* ---------- pausa ---------- */
+function openPause(){ if(S.state!=='play'||!$('dlg').classList.contains('hide'))return; S.pausePrev=S.state; S.state='pause'; dest=null; path=[]; pend=null;
+  $('pVol').value=Math.round((MASTER?MASTER.gain.value:VOL0)*100); $('pauseNote').textContent=S.cap===2&&S.c2&&S.c2.t!==undefined&&!S.c2.socios?'O relógio dos sócios não para, nem na pausa.':''; $('pause').classList.remove('hide'); }
+function closePause(){ if(S.state!=='pause')return; $('pause').classList.add('hide'); S.state=S.pausePrev||'play'; }
 function frame(now){ const dt=Math.min(.05,(now-last)/1000)*(S.slowmo?.15:1); last=now; move(dt); if(S.state==='play'&&!S.busy)S.idle+=dt;
   if(S.cap>=2)capFrame(now); else { glow.material.opacity=S.ssd?0:.35+.3*Math.sin(now/300); STEAM.forEach((m,i)=>{ const k=((now/1400)+i/4)%1; m.position.set(5.8+Math.sin(now/300+i)*.04,1.3+k*.75,2.68); m.material.opacity=.45*(1-k); m.scale.setScalar(1+k*2); }); marks.visible=true; { const dd=Math.hypot(caio.g.position.x-6,caio.g.position.z+4.4), near=dd<2.6; doorOpen+=((near?1:.55)-doorOpen)*.06; exitFloor.material.opacity=S.obj===2&&S.state==='play'?.18+.14*Math.sin(now/250):0; doorL.position.x=5.07-doorOpen*1.75; doorR.position.x=6.93+doorOpen*1.75; elevBtn.material.color.setHex(Math.sin(now/500)>0?0x7fffe8:0x2a6e66); } { const fresh=!S.talked||(S.ssd&&!S.lAsked); laraArrow.visible=S.state==='play'; laraArrow.position.set(lara.g.position.x,2.75+Math.sin(now/(fresh?160:400))*(fresh?.14:.05),lara.g.position.z); laraArrow.material.color.setHex(fresh?0xe8358a:0x00b7ac); laraArrow.material.opacity=fresh?1:.45; laraArrow.rotation.y=now/500; } } glints(now);
   if(S.state==='play'){ const ty=Math.atan2(caio.g.position.x-lara.g.position.x,caio.g.position.z-lara.g.position.z); if(!lara.seated)lara.g.rotation.y+=(ty-lara.g.rotation.y)*.04; drawMap(now); if(S.cap>=2)capDots(); }
-  scanFrame(now); { const sb=$('scanB'); if(sb){ const show=S.state==='play'&&(!S.busy||!$('tut').classList.contains('hide'))&&!$('invB').classList.contains('hide'); sb.classList.toggle('hide',!show); if(show&&sb._cap!==S.cap){ sb._cap=S.cap; scanUI(); } } }
+  scanFrame(now); { const pb=$('pauseB'); if(pb)pb.classList.toggle('hide',!(S.state==='play'&&!$('invB').classList.contains('hide'))); }
+  { const sb=$('scanB'); if(sb){ const show=S.state==='play'&&(!S.busy||!$('tut').classList.contains('hide'))&&!$('invB').classList.contains('hide'); sb.classList.toggle('hide',!show); if(show&&sb._cap!==S.cap){ sb._cap=S.cap; scanUI(); } } }
   if(S.state!=='trailer')camFollow(); const useT=S.state==='trailer'&&trailerFrame(now); if(useT){R.setRenderTarget(null);R.render(scene,tcam);} else { R.setRenderTarget(rt); R.render(scene,cam); R.setRenderTarget(null); R.render(post,pcam); } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 $('scanB').onclick=e=>{ e.stopPropagation(); scan(); };
+$('pauseB').onclick=e=>{ e.stopPropagation(); openPause(); };
+$('pCont').onclick=()=>closePause();
+$('pSave').onclick=()=>{ saveGame({done:false}); $('pSave').textContent='Jogo salvo'; setTimeout(()=>$('pSave').textContent='Salvar o jogo',1500); };
+$('pQuit').onclick=()=>{ S.state=S.pausePrev||'play'; saveGame({done:false}); setTimeout(()=>location.reload(),150); };
+$('pVol').oninput=e=>{ const v=e.target.value/100; if(MASTER)MASTER.gain.setTargetAtTime(v,A.currentTime,.05); try{ localStorage.setItem('theacordo.vol',v); }catch(_){} };
 }

@@ -325,7 +325,7 @@ body.wasted #c{transition:filter 2.6s ease-out,transform 6s ease-out;filter:gray
 #tut .card p{margin:10px 0 12px;font:17px/1.5 "Special Elite",monospace}
 #tut .card small{color:#ffffff80;font-size:13px}
 #hintT{position:fixed;left:50%;top:18px;transform:translate(-50%,-20px);opacity:0;transition:.5s;z-index:6;background:#000c;border:1.5px solid #ff7fbf;border-radius:10px;padding:10px 16px;color:#f1ece3;font-size:15px;max-width:min(560px,90vw);box-shadow:0 0 12px #e8358a88;pointer-events:none}
-#saveT{position:fixed;right:18px;top:16px;display:flex;align-items:center;gap:8px;color:#ffd1e8;font-size:13px;opacity:0;transition:opacity .5s;z-index:6;text-shadow:0 0 6px #e8358a;pointer-events:none}#saveT.on{opacity:1}#saveT i{width:12px;height:12px;border:2px solid #ff7fbf55;border-top-color:#ff7fbf;border-radius:50%;animation:sp 1s linear infinite}
+#saveT{position:fixed;right:68px;top:16px;display:flex;align-items:center;gap:8px;color:#ffd1e8;font-size:13px;opacity:0;transition:opacity .5s;z-index:6;text-shadow:0 0 6px #e8358a;pointer-events:none}#saveT.on{opacity:1}#saveT i{width:12px;height:12px;border:2px solid #ff7fbf55;border-top-color:#ff7fbf;border-radius:50%;animation:sp 1s linear infinite}
 #hintT.on{opacity:1;transform:translate(-50%,0)}
 #hintT b{color:#ff5fa8;text-shadow:0 0 8px #e8358a;margin-right:6px}
 #obj{font-size:13px;margin-bottom:6px;color:#fff;text-shadow:0 1px 3px #000}
@@ -496,3 +496,32 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #pick img{object-fit:cover;object-position:38% 50%;height:52%;top:11%}
   #tipPill{width:88vw;box-sizing:border-box}
 }
+
+#phone .hint.cap{margin:0 auto;animation:none;font:15px/1.4 "Rethink Sans",sans-serif;color:#fff;max-width:88%;text-align:center;background:#000a;padding:8px 12px;border-radius:10px}
+#phone .bb .del{font-style:italic;opacity:.7}
+
+.kp .warn{color:#ffb3c9;font-size:14px;margin:4px 0 10px}
+.kpt{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;margin-bottom:8px}
+.kpt .sd{display:inline-flex;gap:5px}.kpt .sd i{width:10px;height:10px;border-radius:50%;border:1px solid #ff5fa8}.kpt .sd i.on{background:#ff5fa8;box-shadow:0 0 8px #e8358a}
+
+#camOff{position:fixed;top:14px;left:50%;transform:translate(-50%,-30px);opacity:0;transition:.4s;z-index:7;display:flex;gap:10px;align-items:center;background:#06140fe0;border:1px solid #3ddc84;border-radius:10px;padding:8px 14px;color:#bfffd9;font-size:14px;pointer-events:none}
+#camOff.on{opacity:1;transform:translate(-50%,0)}#camOff b{font:700 20px "Rethink Sans";color:#3ddc84}
+.fc{max-width:520px;margin:0 auto;text-align:center}.fcs{width:100%;max-width:440px;background:#101317;border-radius:10px;border:1px solid #333;touch-action:manipulation}
+.fcs .hitc{cursor:crosshair}.fcs .cb.cut{stroke-dasharray:14 400;opacity:.5}
+
+/* pausa: Esc no computador, botão no canto no celular */
+#pauseB{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:42px;height:42px;border-radius:50%;background:#0b0d10d8;border:1px solid #ffffff38;z-index:8;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0}
+#pauseB i{width:4px;height:15px;border-radius:2px;background:#fff;display:block}
+#pauseB.hide,#pause.hide{display:none}
+body.ov #pauseB{display:none}
+#pause{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#000000c8;backdrop-filter:blur(6px)}
+#pause .box{width:min(380px,90vw);background:#0e1014;border:1px solid #e8358a88;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 40px #e8358a33}
+#pause h3{font:700 26px "Rethink Sans";margin:0 0 4px}
+#pause p{margin:0 0 6px;font-size:14px;color:#ffb3c9}#pause p:empty{display:none}
+#pause button{padding:12px;border-radius:10px;border:1px solid #ffffff30;background:#16191f;color:#fff;font:600 16px "Rethink Sans";cursor:pointer}
+#pause button.pri{background:#e8358a;border-color:#e8358a}
+#pause .vol{display:flex;align-items:center;gap:12px;font-size:14px;padding:6px 2px}#pause .vol input{flex:1;accent-color:#e8358a}
+#pause small{text-align:center;opacity:.6;font-size:12px}
+@media (max-height:500px){#pause .box{padding:16px;gap:7px}#pause button{padding:9px}}
+
+.kp .keys button.worn{background:radial-gradient(circle at 45% 40%,#3a3328,#1d1a16 70%);color:#e9dcc0;box-shadow:inset 0 0 10px #c8a86a66}

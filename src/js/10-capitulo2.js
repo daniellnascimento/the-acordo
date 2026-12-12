@@ -99,7 +99,7 @@ function enterOffice(){
   $('chap').textContent='Capítulo 2 · Todos têm segredos'; S.obj=4; }
 const C2_PISTAS=['cartao','print','registros','excecao','agenda'], C2_MIN=2, C2_TIME=60;
 // o relógio dos sócios corre o tempo todo: em conversa, decisão, inventário, com o jogo em pausa ou com a aba de lado
-const C2_RUN=new Set(['play','cut','phone','inv','ovl','piano','piano2','board']);
+const C2_RUN=new Set(['play','cut','phone','inv','ovl','piano','piano2','board','pause']);
 const c2pistas=()=>C2_PISTAS.filter(k=>INV.includes(k)).length;
 OBJ[4]={get t(){ if(S.c2&&S.c2.socios)return 'Encarar os sócios'; return 'Achar pistas antes dos sócios ('+Math.min(c2pistas(),C2_MIN)+'/'+C2_MIN+')'; },
   p:()=>{ const c=caio.g.position; let best=null,bd=1e9; const cand=[];
@@ -236,10 +236,10 @@ function fail(why,kind){ S.state='fail'; S.busy=true; dest=null; pend=null; path
   const f=$('fail'); $('failWhy').textContent=why; f.classList.remove('hide'); document.body.classList.add('wasted'); S.slowmo=1;
   failTrack();
   setTimeout(()=>f.classList.add('t'),1700); setTimeout(()=>f.classList.add('b'),3000);
-  $('failBtn').onclick=()=>{ f.classList.remove('t','b'); f.classList.add('hide'); document.body.classList.remove('wasted'); S.slowmo=0; failStop(); S.scans={}; if(S.cap===3){ c3Retry(); return; } kind==='chapter'?c2Retry():c2RetryDesk(); }; }
+  $('failBtn').onclick=()=>{ f.classList.remove('t','b'); f.classList.add('hide'); document.body.classList.remove('wasted'); S.slowmo=0; failStop(); S.scans={}; if(S.cap===3){ c3Retry(); return; } if(S.cap===4){ c4Retry(); return; } kind==='chapter'?c2Retry():c2RetryDesk(); }; }
 // Trilha própria do "se lascou": a música do jogo abaixa e entra um tema grave e lento, que nem no GTA.
 let FG=null;
-function failTrack(){ if(!A)return; if(mus)mus.gain.setTargetAtTime(.02,A.currentTime,.25); failStop(); const g=A.createGain(); g.gain.value=0; g.gain.setTargetAtTime(.9,A.currentTime,.05); g.connect(A.destination); FG=g; const t0=A.currentTime;
+function failTrack(){ if(!A)return; if(mus)mus.gain.setTargetAtTime(.02,A.currentTime,.25); failStop(); const g=A.createGain(); g.gain.value=0; g.gain.setTargetAtTime(.9,A.currentTime,.05); g.connect(MASTER||A.destination); FG=g; const t0=A.currentTime;
   const o=A.createOscillator(), og=A.createGain(); o.type='sawtooth'; o.frequency.setValueAtTime(220,t0); o.frequency.exponentialRampToValueAtTime(40,t0+2.2); og.gain.setValueAtTime(.1,t0); og.gain.exponentialRampToValueAtTime(.0001,t0+2.4); o.connect(og); og.connect(g); o.start(t0); o.stop(t0+2.5);
   [[73.4,0],[110,6],[146.8,-6],[174.6,4]].forEach(([f,dt],i)=>{ const d=A.createOscillator(), dg=A.createGain(), lp=A.createBiquadFilter(); d.type='sawtooth'; d.frequency.value=f; d.detune.value=dt; lp.type='lowpass'; lp.frequency.setValueAtTime(200,t0+1.6); lp.frequency.linearRampToValueAtTime(900,t0+7); dg.gain.setValueAtTime(0,t0+1.6); dg.gain.linearRampToValueAtTime(i?.02:.045,t0+3); dg.gain.setValueAtTime(i?.02:.045,t0+9); dg.gain.linearRampToValueAtTime(0,t0+12); d.connect(lp); lp.connect(dg); dg.connect(g); d.start(t0+1.6); d.stop(t0+12.2); });
   const mel=[[587.3,2.2],[523.3,2.9],[440,3.6],[349.2,4.6],[392,5.6],[293.7,6.6],[349.2,8],[220,9.2]]; mel.forEach(([f,t])=>pnote(f,t,4,.13,g)); [146.8,110].forEach((f,i)=>pnote(f,2.2+i*4.4,6,.1,g));

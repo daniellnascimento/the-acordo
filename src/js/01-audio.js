@@ -10,7 +10,8 @@ const OBJ=[{t:'Falar com a Lara',p:()=>lara.g.position},{t:'Procurar pistas pelo
 
 /* ---------- áudio procedural ---------- */
 let A=null,mus,sfx,tension=false,pulseRate=.9,menuNodes=[];
-function audio(){ if(A)return; A=new (window.AudioContext||window.webkitAudioContext)(); mus=A.createGain();mus.gain.value=.7;mus.connect(A.destination); sfx=A.createGain();sfx.gain.value=.8;sfx.connect(A.destination); }
+let MASTER=null; const VOL0=(()=>{ try{ const v=parseFloat(localStorage.getItem('theacordo.vol')); return isNaN(v)?1:v; }catch(e){ return 1; } })();
+function audio(){ if(A)return; A=new (window.AudioContext||window.webkitAudioContext)(); MASTER=A.createGain(); MASTER.gain.value=VOL0; MASTER.connect(A.destination); mus=A.createGain();mus.gain.value=.7;mus.connect(MASTER); sfx=A.createGain();sfx.gain.value=.8;sfx.connect(MASTER); }
 function tone(f,t,d,type='sine',v=.2,dest=sfx,slide=0){ if(!A)return; const o=A.createOscillator(),g=A.createGain(); o.type=type;o.frequency.setValueAtTime(f,A.currentTime+t); if(slide)o.frequency.exponentialRampToValueAtTime(slide,A.currentTime+t+d); g.gain.setValueAtTime(0,A.currentTime+t);g.gain.linearRampToValueAtTime(v,A.currentTime+t+.01);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+t+d); o.connect(g);g.connect(dest);o.start(A.currentTime+t);o.stop(A.currentTime+t+d+.05); }
 function noise(d,v=.15,hp=2000,dest=sfx){ if(!A)return; const b=A.createBuffer(1,A.sampleRate*d,A.sampleRate),c=b.getChannelData(0); for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length); const s=A.createBufferSource();s.buffer=b;const f=A.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=A.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(dest);s.start(); }
 

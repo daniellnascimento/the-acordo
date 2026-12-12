@@ -6,7 +6,7 @@ const SAVE_VER='4'; let SLOT=1; const slotKey=n=>'theacordo.save.'+n;
 // versão nova dos saves: apaga tudo que era do jogo antigo (todo mundo começa do zero)
 try{ if(localStorage.getItem('theacordo.v')!==SAVE_VER){ Object.keys(localStorage).filter(k=>k.startsWith('theacordo.')||k.startsWith('acordo.')).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('theacordo.v',SAVE_VER); } }catch(e){}
 const readSlot=n=>{ try{ return JSON.parse(localStorage.getItem(slotKey(n))||'null'); }catch(e){ return null; } };
-const SAVE_FIELDS=['scans','cap','c2','c3','c4','c5','piano','d3','talked','ssd','marks','bonus','board','badge','key','obj','d1','d2','integ','lAsked','left','choice'];
+const SAVE_FIELDS=['safeTries','safeOpen','scans','cap','c2','c3','c4','c5','piano','d3','talked','ssd','marks','bonus','board','badge','key','obj','d1','d2','integ','lAsked','left','choice'];
 let lastSig='';
 function saveSig(){ return JSON.stringify(SAVE_FIELDS.map(k=>S[k]))+INV.join(','); }
 function saveGame(extra){ try{ const d={v:1,cap:S.cap||1,t:Date.now(),name:S.saveName||('Jogo '+SLOT),inv:INV.slice(),pos:[caio.g.position.x,caio.g.position.z]}; SAVE_FIELDS.forEach(k=>d[k]=S[k]); Object.assign(d,extra||{}); localStorage.setItem(slotKey(SLOT),JSON.stringify(d)); lastSig=saveSig(); const el=$('saveT'); el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }catch(e){} }

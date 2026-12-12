@@ -148,6 +148,7 @@ function leaveLounge(){
       if(i===0){integ(1); say([{n:'Caio',t:'Estava atrás do piano.'},{n:'Lara',t:'Uma lua... O Victor desenhava isso nas anotações dele. Então ele planejou tudo.'},{n:'Lara',t:'Tô com você, Caio.'}],endProto);}
       else {integ(-1); say([{n:'Caio',t:'Nada. Só fui pegar um café.'},{n:'Lara',t:'...Tá bom.',fx:()=>tone(98,0,1.2,'sine',.15)}],endProto);} }); }); }
 function onKey(e){ const k=e.key.toLowerCase();
+  if(S.state==='pause'){ if(k==='escape'||k==='p')closePause(); return; }
   // tecla usada pra fechar fala, item ou painel não pode, logo em seguida, abrir outra interação
   if(S.state!=='play'||S.busy||!$('dlg').classList.contains('hide'))S.dlgEnd=performance.now();
   if(S.picking){ if(k==='enter'||k===' '||k==='e'||k==='escape')closePick(); return; }
@@ -166,6 +167,7 @@ function onKey(e){ const k=e.key.toLowerCase();
   if(S.state!=='play'&&S.state!=='cut')return;
   if(!$('dlg').classList.contains('hide')&&(k==='enter'||k===' '||k==='e')){next();return;}
   if(k===' '&&S.state==='play'&&!S.busy){ e.preventDefault(); scan(); return; }
+  if(k==='escape'&&S.state==='play'&&!S.busy){ openPause(); return; }
   // a tecla que fecha uma fala não pode abrir outra interação sem querer
   if(!S.busy&&(k==='e'||k==='enter')&&target&&performance.now()-(S.dlgEnd||0)>450)act(target); }
 $('dlg').onclick=()=>next(); $('intro').onclick=()=>S.introNext&&S.introNext();

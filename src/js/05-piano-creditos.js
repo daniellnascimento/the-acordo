@@ -81,9 +81,21 @@ function phoneMsg(o,cb){ const ph=$('phone'), nt=ph.querySelector('.nt'), hint=p
   setTimeout(()=>{ ding(); ph.classList.add('buzz'); nt.classList.add('on'); setTimeout(()=>ph.classList.remove('buzz'),700); },900);
   setTimeout(()=>{ hint.classList.add('on'); step=1; },1600);
   ph.onclick=()=>{ if(step===1){ step=0; hint.classList.remove('on'); lock.style.opacity=0; chat.classList.add('on'); key(); setTimeout(()=>{ bb.classList.add('on'); tone(880,0,.08,'sine',.05); },450); setTimeout(()=>{ hint.textContent=o.audio?'Toque pra ouvir':'Toque pra guardar'; hint.classList.add('on'); step=2; },1500); }
-    else if(step===2&&o.audio&&!bb.classList.contains('play')){ step=0; hint.classList.remove('on'); bb.classList.add('play'); tone(660,0,.06,'sine',.06); setTimeout(()=>{ step=3; ph.onclick(); },900); }
+    else if(step===2&&o.audio&&!bb.classList.contains('play')){ step=0; hint.classList.remove('on'); bb.classList.add('play'); tone(660,0,.06,'sine',.06);
+      playVoice(o.partial,txt=>{ hint.textContent=txt; hint.classList.add('on','cap'); },()=>{ hint.classList.remove('cap');
+        if(o.partial){ bb.classList.remove('play'); bb.innerHTML='<span class="del">Arquivo corrompido. O resto não abre.</span>'; noise(.4,.15,1200); }
+        else { noise(.25,.08,3000); bb.classList.remove('play','vn'); bb.innerHTML='<span class="del">Esta mensagem foi apagada</span>'; tone(330,0,.25,'sine',.06); tone(220,.2,.35,'sine',.06); }
+        hint.textContent='Toque pra fechar'; hint.classList.add('on'); step=3; }); }
     else if(step===2||step===3){ step=0; ph.classList.remove('on'); setTimeout(()=>{ ph.classList.add('hide'); S.state=prev==='phone'?'play':prev; cb&&cb(); },450); } };
   S.phoneNext=()=>ph.onclick(); }
+// Mensagem de voz do Victor: toca o arquivo de verdade, com legenda embaixo; inteira, ela se apaga sozinha no fim
+const VOICE_CAP=[[.5,'Se você está ouvindo isso,'],[2.7,'significa que eles já começaram a procurar por mim.'],[5.6,'Eu não fui levado. Eu saí.'],[7.7,'Copiei o Projeto Eclipse antes que alguém apagasse.'],[12.5,'Não tente me encontrar sem antes descobrir quem autorizou a transferência.'],[16.6,'Porque eu autorizei uma parte dela, sem saber.'],[19.1,'E você também, Caio.']];
+let voiceBuf=null;
+function playVoice(partial,onCap,done){ const end=partial?3.1:21.2; const caps=VOICE_CAP.filter(c=>c[0]<end); let src=null; const timers=[];
+  if(mus)mus.gain.setTargetAtTime(.03,A.currentTime,.3);
+  const start=()=>{ if(voiceBuf){ src=A.createBufferSource(); src.buffer=voiceBuf; const g=A.createGain(); g.gain.value=1.4; src.connect(g); g.connect(sfx); src.start(0,0,end); }
+    caps.forEach(c=>timers.push(setTimeout(()=>onCap(c[1]),c[0]*1000))); timers.push(setTimeout(()=>{ if(src)try{src.stop();}catch(e){} done(); },end*1000+300)); };
+  if(voiceBuf||!A)start(); else fetchBin('victor_audio.mp3').then(ab=>A.decodeAudioData(ab)).then(b=>{ voiceBuf=b; start(); }).catch(start); }
 function phoneIntro(cb){ phoneMsg({from:'Número desconhecido',text:'Um de vocês já sabia.',hora:'8:41',relogio:'8:41'},()=>{ S.busy=false; pickup('msg',()=>say([{t:'"Um de vocês já sabia." Sem nome, sem foto. Só isso.',th:1},{t:'Quem mais recebeu essa mensagem?',th:1}],cb)); }); }
 /* ---------- créditos e pós-créditos (prévia) ---------- */
 

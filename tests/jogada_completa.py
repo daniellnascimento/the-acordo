@@ -209,9 +209,26 @@ async def main():
             for i in [2, 3, 0]:
                 await pg.click(f'#ovlB .pn[data-i="{i}"]'); await pg.wait_for_timeout(200)
             await pg.screenshot(path=f'{ROOT}/jg_c3_cortica.png'); await pg.click('#ovlX'); await pg.wait_for_timeout(300); await adv()
+        # cofre: um erro, depois o código certo (sobram tentativas)
         r = await usar('cofre')
         if r == 'ovl':
-            await pg.screenshot(path=f'{ROOT}/jg_c3_cofre.png'); await pg.click('#ovlX'); await pg.wait_for_timeout(300); await adv()
+            for k in ['1', '2', '3', '4', 'OK']:
+                await pg.click(f'#ovlB .keys button[data-k="{k}"]'); await pg.wait_for_timeout(120)
+            msg = await pg.inner_text('#kpM'); nota(f'  cofre, 1º erro: {msg}')
+            await pg.screenshot(path=f'{ROOT}/jg_c3_cofre.png')
+            for k in ['1', '4', '0', '3', 'OK']:
+                await pg.click(f'#ovlB .keys button[data-k="{k}"]'); await pg.wait_for_timeout(120)
+            await pg.wait_for_timeout(1500); await adv()
+            if not await pg.evaluate('__t.S.safeOpen'): problema('cofre não abriu com 1403 no capítulo 3')
+        # quadro de força: corta o cabo que sai do disjuntor das câmeras
+        r = await usar('forca')
+        if r == 'ovl':
+            await pg.screenshot(path=f'{ROOT}/jg_c3_forca.png')
+            await pg.evaluate("()=>{const h=[...document.querySelectorAll('#ovlB .hitc')].find(p=>p.getAttribute('d').startsWith('M250 '));h.dispatchEvent(new MouseEvent('click',{bubbles:true}))}")
+            await pg.wait_for_timeout(1600); await adv()
+            off = await pg.evaluate("__t.S.c3.camOff>performance.now()"); nota(f'  câmeras desligadas pelo quadro de força: {off}')
+            await pg.screenshot(path=f'{ROOT}/jg_c3_camoff.png')
+            if not off: problema('quadro de força não desligou as câmeras')
         await usar('lounge')
         await usar('elisa')
         stealth = await pg.evaluate('__t.S.c3.stealth')
@@ -219,6 +236,9 @@ async def main():
         await pg.evaluate("()=>{__t.caio.g.position.set(5,0,-1.1)}"); await pg.wait_for_timeout(1400); await adv()
         await usar('servidor', 0); await usar('elisa', 0)
         await pg.wait_for_timeout(2500); await adv()
+        # o capítulo só fecha saindo pela porta da frente
+        if await pg.evaluate("!!__t.S.c3.ready"): await usar('saida')
+        else: problema('capítulo 3 não liberou a saída pela porta')
 
         # ---------- capítulo 4 ----------
         await proximo_capitulo(4)

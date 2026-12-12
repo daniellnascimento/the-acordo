@@ -9,12 +9,12 @@ function startCap4(resume,d){ S.cap=4; S.used={}; S.nexting=false; S.c4=S.c4||{}
   addHS('pasta',{at:V(-6.2,-3.7),spot:V(-6.2,-2.6),r:1.1,y:1.3,label:'abrir a pasta do Eclipse',on:()=>!!S.c4.open&&!S.c4.read,act:c4Eclipse},[1.8,.4,.9,.9,-6.2,-3.7]);
   resetColl('c3'); $('chap').textContent='Capítulo 4 · O acordo';
   if(resume){ resumeCommon(); if(d&&d.done){ endCap4(); return; } say([{t:'Você volta de onde parou. O escritório dorme.',th:1}]); return; }
-  caio.g.position.set(-4.9,0,-.4); caio.g.rotation.y=Math.PI; saveGame({done:false});
+  caio.g.position.set(-4.9,0,-.4); caio.g.rotation.y=Math.PI; SNAP4={INV:INV.slice(),integ:S.integ,safeTries:S.safeTries||0,safeOpen:S.safeOpen||0}; saveGame({done:false});
   chapterIntro(4,'O acordo',['*Noite.* O escritório quase vazio, iluminado pelo neon do letreiro e pelos monitores.','Na sala do Victor, um quadro de cortiça. *Oito rostos.* E um cofre que não abre com pressa.'],
     ()=>say([{t:'Seis pessoas na reunião. Dois sócios que aparecem sempre na hora errada. E uma pergunta: quem autorizou?',th:1}])); }
 OBJ[6]={get t(){ const c=S.c4||{}; if(!c.quadro)return 'Olhar o quadro de pistas'; if(!c.open)return 'Abrir o cofre do Victor'; if(!c.read)return 'Ler o Projeto Eclipse'; if(c.d10===undefined)return 'Esperar'; if(c.d11===undefined)return 'Voltar ao quadro e apontar o culpado'; return ''; },
   p:()=>{ const c=S.c4||{}; if(!c.quadro)return HS.quadro.at; if(!c.open)return HS.cofre.at; if(!c.read)return HS.pasta.at; if(c.d10===undefined&&biaP.g.visible)return biaP.g.position; return HS.quadro.at; }};
-HINTS[6]='O cofre pede quatro dígitos. As teclas gastas eram 0, 1, 3 e 4, e o quadro de cortiça falava da reunião de sexta, 14/03.';
+HINTS[6]='O cofre pede quatro dígitos e só aceita três erros. As teclas gastas mostram quais números ele usa. A data da última reunião aparece em várias pistas do seu inventário.';
 function boardHTML(pin){ const found=INV.map(k=>ITEMS[k]&&ITEMS[k].n).filter(Boolean);
   return `<div class="bd"><h3>${pin?'Em quem você aponta?':'Quadro de pistas'}</h3><p class="bdq">${pin?'Escolha em quem fixar o alfinete principal.':'Seis pessoas na reunião. Dois sócios. Uma pergunta: quem autorizou?'}</p><div class="faces">${Object.keys(FACES).map(n=>{ const can=pin&&['Bianca','Bruno','Elisa','Caio'].includes(n); return `<button class="face${can?' can':''}" data-n="${n}" ${pin&&!can?'disabled':''}><img src="art/${FACES[n]}.jpg" alt=""><span>${n}</span></button>`; }).join('')}</div><div class="ev">${found.map(t=>`<span>${t}</span>`).join('')}</div></div>`; }
 function c4Quadro(){ const pin=S.c4.d10!==undefined&&S.c4.d11===undefined; S.c4.quadro=1;
@@ -23,15 +23,26 @@ function c4Quadro(){ const pin=S.c4.d10!==undefined&&S.c4.d11===undefined; S.c4.
 function c4Accuse(n){ S.c4.d11=n; tone(196,0,.6,'triangle',.12); tone(147,.1,.8,'triangle',.1);
   if(n==='Bianca')say([{t:'A procuração, o cartão sem endereço, a DM pra Nina, o blazer na câmera. Tudo leva a ela.',th:1},{t:'A última página do Eclipse se solta do fundo da pasta: "7º andar, sala 704. Venha sozinho."',th:1}],c4End);
   else { integ(-1); say([{t:'Não fecha. Tem peça sobrando.',th:1},{t:'Duas da manhã. O celular vibra.',th:1,fx:()=>{tone(220,0,.12,'square',.05);tone(220,.18,.12,'square',.05);}},{n:'Número desconhecido',t:'7º andar. Sala 704. Antes que seja tarde.'}],c4End); } }
+let SNAP4=null;
+function c4Retry(){ if(SNAP4){ INV.length=0; SNAP4.INV.forEach(k=>INV.push(k)); S.integ=SNAP4.integ; S.safeOpen=SNAP4.safeOpen; } S.safeTries=0; S.c4={}; S.used={}; biaP.g.visible=false; mood(.25,.22,.12,0x8090ff);
+  caio.g.position.set(-4.9,0,-.4); caio.g.rotation.y=Math.PI; ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; S.busy=false; saveGame({done:false});
+  say([{t:'Duas da manhã de novo. O cofre, a pasta, o quadro. Desta vez, com mais cuidado.',th:1}]); }
 function c4End(){ say([{n:'Número desconhecido',t:'Você já tem todas as peças. A pergunta agora é: o que vai fazer com elas?'}],endCap4); }
-function c4Cofre(){ let code=''; S.c4.tries=S.c4.tries||0;
-  const draw=()=>{ $('kpD').textContent=(code+'____').slice(0,4).split('').join(' '); };
-  panel(`<div class="kp"><h3>Cofre do Victor</h3><div id="kpD" class="kpd">_ _ _ _</div><div class="keys">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><p id="kpM" class="kpm">Quatro dígitos.</p></div>`);
+// Teclado do cofre, o mesmo no capítulo 3 e no 4. Três tentativas: errou as três, o cofre trava e o capítulo recomeça.
+function safePad(onOpen){ let code=''; S.safeTries=S.safeTries||0; const worn=new Set(['0','1','3','4']);
+  const left=()=>3-S.safeTries, dots=()=>'<span class="sd">'+[0,1,2].map(i=>'<i class="'+(i<left()?'on':'')+'"></i>').join('')+'</span>';
+  const draw=()=>{ $('kpD').textContent=(code+'____').slice(0,4).split('').join(' '); $('kpT').innerHTML=dots()+' '+(left()===1?'Última tentativa':left()+' tentativas'); };
+  panel(`<div class="kp"><h3>Cofre do Victor</h3><p class="bdq warn">Quatro dígitos. Você tem três tentativas. Errou as três, o cofre trava, o alarme dispara e o capítulo recomeça do zero.</p><div id="kpT" class="kpt"></div><div id="kpD" class="kpd">_ _ _ _</div><div class="keys">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}" class="${worn.has(String(k))?'worn':''}">${k}</button>`).join('')}</div><p id="kpM" class="kpm">Olhando de perto, algumas teclas estão mais gastas que as outras.</p></div>`);
   draw(); $('ovlB').querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; tone(1000+Math.random()*200,0,.05,'square',.04);
     if(k==='⌫'){ code=code.slice(0,-1); draw(); return; }
-    if(k==='OK'){ if(code.length<4)return; if(code==='1403'){ $('kpM').textContent='Clique. A porta do cofre cede.'; tone(523,0,.15,'sine',.1); tone(784,.12,.3,'sine',.1); if(S.c4.tries===0)achievement('Quebra-códigos'); S.c4.open=1; setTimeout(()=>{ $('ovl')._close(); say([{t:'Dentro, uma pasta preta com elástico. Projeto Eclipse.',th:1}]); },900); return; }
-      S.c4.tries++; code=''; draw(); tone(110,0,.35,'sawtooth',.05+.03*Math.min(5,S.c4.tries)); $('kpM').textContent=S.c4.tries>=2?'A última reunião. Sexta, 14 de março. Tudo volta pra essa data.':'Errado. O alarme baixo zumbe um pouco mais alto.'; return; }
+    if(k==='OK'){ if(code.length<4){ $('kpM').textContent='Faltam dígitos.'; return; }
+      if(code==='1403'){ $('kpM').textContent='Clique. A porta do cofre cede.'; tone(523,0,.15,'sine',.1); tone(784,.12,.3,'sine',.1); if(S.safeTries===0)achievement('Quebra-códigos'); S.safeOpen=1; setTimeout(()=>{ $('ovl')._close(); onOpen(); },900); return; }
+      S.safeTries++; code=''; draw(); tone(110,0,.35,'sawtooth',.06+.04*S.safeTries);
+      if(S.safeTries>=3){ $('kpM').textContent='Errado de novo. Um bipe longo. O cofre travou.'; setTimeout(()=>{ $('ovl')._close(); alarmOn&&alarmOn(); say([{t:'A luz do teclado fica vermelha. Um alarme começa a tocar no andar inteiro.',th:1}],()=>{ alarmOff&&alarmOff(); fail('Três códigos errados. O cofre travou e o alarme chamou a segurança.','chapter'); }); },900); return; }
+      $('kpM').textContent=S.safeTries===1?'Errado. A luz pisca vermelho. Restam duas tentativas.':'Errado. Só resta uma tentativa. Melhor ter certeza.'; return; }
     if(code.length<4){ code+=k; draw(); } }); }
+function c4Cofre(){ if(S.safeOpen){ S.c4.open=1; say([{t:'O cofre que eu deixei só encostado. Abre sem precisar de código.',th:1},{t:'Dentro, uma pasta preta com elástico. Projeto Eclipse.',th:1}]); return; }
+  safePad(()=>{ S.c4.open=1; say([{t:'Dentro, uma pasta preta com elástico. Projeto Eclipse.',th:1}]); }); }
 function c4Eclipse(){ S.c4.read=1; const c3=S.c3||{};
   const L=[{t:'"Projeto Eclipse. Dossiê montado por V. Salles."',th:1},{t:'Página 1. A transferência de R$ 8,7 milhões foi dividida em três autorizações: a exceção operacional do Victor, o acordo de parceria do Caio e uma credencial interna usada às 3h12.',th:1},{t:'Página 2. Quatro empresas intermediárias. A Vértice está no centro de todas.',th:1}];
   say(L,()=>pickup('eclipse',()=>say([{t:'Página 3. Uma procuração da Vértice Participações.',th:1}],()=>pickup('procuracao',()=>{ S.c4.proc=1;

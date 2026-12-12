@@ -54,9 +54,9 @@ function cut(img,lines,cb){ const c=$('cut'); $('cutImg').src='art/'+img+'.jpg';
 function panel(html,onClose){ const o=$('ovl'); $('ovlB').innerHTML=html; o.classList.remove('hide'); S.busy=true; S.state='ovl'; ['prompt'].forEach(i=>$(i).classList.add('hide'));
   o._close=()=>{ o.classList.add('hide'); S.state='play'; S.busy=false; onClose&&onClose(); }; $('ovlX').onclick=()=>{ click(); o._close(); }; }
 function chapterIntro(n,title,lines,after){ const c=$('chap2'); c.querySelector('.ck').textContent='capítulo '+n; c.querySelector('.ct').textContent=title; $('c2s').textContent=''; $('c2s').style.opacity=0; c.classList.remove('hide'); S.state='chap2';
-  tone(41.2,0,4,'sawtooth',.15,mus); tone(41.2,0,4,'sine',.4,mus); noise(1,.12,80,mus); setTimeout(()=>c.classList.add('on'),400);
-  setTimeout(()=>{ c.classList.remove('on'); setTimeout(()=>{ c.classList.add('hide'); $('intro').classList.remove('hide'); $('logo').classList.add('hide'); S.state='intro'; gameMusic();
-    typewriter(lines,()=>{ $('intro').classList.add('hide'); ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; S.busy=false; after&&after(); }); },1600); },4600); }
+  tone(41.2,0,2.5,'sawtooth',.15,mus); tone(41.2,0,2.5,'sine',.4,mus); noise(1,.12,80,mus); setTimeout(()=>c.classList.add('on'),200);
+  setTimeout(()=>{ c.classList.remove('on'); setTimeout(()=>{ c.classList.add('hide'); gameMusic(); ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; S.busy=false;
+    const L=lines.map(t=>({t:t.replace(/\*/g,''),th:1})); say(L,()=>{ after&&after(); }); },700); },2300); }
 function resumeCommon(){ gameMusic(); ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; S.busy=false; }
 function chapMap(n,title,N,E,last,msg){ S.state='leaving'; S.busy=true; pend=null; dest=null; saveGame({cap:(S.cap||1)+1,fresh:true,done:false}); setTimeout(function mapGo(){ if(!freeNow())return setTimeout(mapGo,300); S.state='map'; tension=false; ['mm','chap','prompt','invB'].forEach(i=>$(i).classList.add('hide')); $('map').querySelector('.kick').textContent='capítulo '+n; $('map').querySelector('h2').textContent=title; renderMap(N,E,last,msg); },1200); }
 const elisaTrust=()=>1+(S.c2&&S.c2.d7===0?1:0)+(S.c3&&S.c3.d9===0?1:0)+(S.c3&&S.c3.d8===0?0:0);
