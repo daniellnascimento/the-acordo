@@ -1,0 +1,4 @@
+node_modules/
+.check.mjs
+__pycache__/
+*.png

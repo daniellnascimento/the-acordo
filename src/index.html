@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Acordo · protótipo</title>
+<meta name="claude:search" content="Protótipo jogável de um jogo de mistério em 3D low-poly com vista isométrica de cima, no estilo Habbo, e cores neon. O jogador anda por um lounge de escritório clicando ou com o teclado, segue um minimapa com objetivos, conversa com retratos dos personagens, toma uma decisão com tempo e vê um mapa de ramificações.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rethink+Sans:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/*@css*/
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="trailer" class="layer hide"></div><div id="tfade"></div><div id="ttitle"><span class="lg"><span class="the">The</span><span class="ac">acordo</span><span class="cf">Confidencial</span></span></div><div id="skip" class="hide"></div><div id="tipPill" class="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="tipTxt"></span></div><div id="ldIcon" class="hide"><i class="ring"></i><span>Carregando</span></div>
+<div id="load" class="layer hide"><div class="left"><span class="tag neon">L.A. Group · São Caetano do Sul</span><h2><span class="lg"><span class="the">The</span><span class="ac">acordo</span><span class="cf">Confidencial</span></span></h2><p id="ltip"></p></div><div class="right" id="lart"><div class="spin"><i></i>Carregando</div></div></div>
+<div id="piano" class="layer hide"><div class="box"><div class="scene" id="pscene"><img src="art/piano_det.jpg" alt="">
+<i class="hs" data-h="foto" style="left:12%;top:3%;width:16%;height:23%"></i>
+<i class="hs" data-h="caneca" style="left:65%;top:3%;width:7%;height:17%"></i>
+<i class="hs" data-h="partitura" style="left:46%;top:27%;width:18%;height:18%"></i>
+<i class="hs" data-h="pedais" style="left:50%;top:80%;width:9%;height:8%"></i>
+<i class="hs" data-h="painel" style="left:35%;top:63%;width:38%;height:17%"></i></div>
+<div class="msg" id="pmsg"></div><div class="keys" id="keys"></div><div class="row"><span class="tip">Toque nas teclas pra tocar. Toque no piano e em volta dele pra examinar.</span><button id="pExit">Sair</button></div></div></div>
+<div id="board" class="layer hide"><div id="bwall"></div><div id="bread"><p id="btxt">Muita coisa colada. Clique nos papéis e nas fotos.</p><button id="bExit">Voltar</button></div></div>
+<div id="credits" class="layer hide"><div id="roll"></div><div id="post"><div id="mon"><div class="fold"><i></i>Projeto Eclipse — fase 2</div><div class="win"><div>reuniao_final.jpg</div><img src="art/k11.jpg" alt=""></div><div class="msg" id="pmsg2"></div></div><div id="last">O primeiro acordo foi apenas o começo.</div></div></div>
+<div id="pick" class="layer hide"><img id="pImg" alt=""><div class="obj"><span class="k neon">item encontrado</span><span class="sub" id="pObj"></span></div><div class="panel"><h3 id="pName"></h3><span class="tag">Item importante</span><p id="pDesc"></p></div><small>Toque ou clique · guardar no inventário</small></div>
+<div id="invB" class="hide"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="5" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 5V3h6v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Inventário · i</div>
+<div id="inv" class="layer hide"><div class="box"><button id="invX" aria-label="Fechar">×</button><div><h3>Inventário</h3><div id="slots"></div></div><div id="idet"><p>Clique num item pra ver os detalhes.</p></div></div></div>
+<div id="splash" class="layer"><b><span class="lg"><span class="the">The</span><span class="ac">acordo</span><span class="cf">Confidencial</span></span></b>Clique ou aperte qualquer tecla · use fones de ouvido</div>
+<div id="title" class="layer hide">
+  <h1><span class="lg"><span class="the">The</span><span class="ac">acordo</span><span class="cf">Confidencial</span></span></h1>
+  <p>O segredo da última reunião</p>
+  <nav><button id="bCont" class="hide">Continuar</button><button id="bNew">Novo jogo</button><button id="bCfg">Configurações</button><button id="bEnd">Prévia do final</button></nav>
+  <small style="margin-top:26px">Protótipo · lounge</small>
+</div>
+
+<div id="cfg" class="layer hide">
+  <label>Volume da música <input id="vMus" type="range" min="0" max="1" step=".05" value=".7"></label>
+  <label>Volume dos efeitos <input id="vSfx" type="range" min="0" max="1" step=".05" value=".8"></label>
+  <label>Mais tempo nas decisões <input id="vSlow" type="checkbox"></label>
+  <button id="bBack">Voltar</button>
+</div>
+
+<div id="cut" class="hide"><img id="cutImg" alt=""></div><div id="ovl" class="hide"><div id="ovlP"><button id="ovlX" aria-label="Fechar">×</button><div id="ovlB"></div></div></div><div id="flashR"></div><div id="insp" class="hide"><button class="x" aria-label="Fechar">×</button><div class="card"><img alt=""><i></i></div><div class="txt"><b></b><p></p></div></div>
+<div id="pside" class="layer hide" style="background:#000000d8;flex-direction:column;gap:12px;overflow:auto"><div class="box" style="background:#0b0a10f2;border:1px solid #e8358a66;box-shadow:0 0 30px #e8358a33;border-radius:14px;padding:16px;width:min(900px,96vw);display:flex;flex-direction:column;gap:12px"><div class="scene" id="sscene" style="position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;margin:0 auto;width:min(100%,calc(62vh * 1.7778))"><img src="art/piano_lado.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<i class="hs" data-h="planta" style="left:0%;top:0%;width:24%;height:72%"></i>
+<i class="hs" data-h="arranhoes" style="left:21%;top:78%;width:26%;height:18%"></i>
+<i class="hs" data-h="rodinha" style="left:43%;top:72%;width:8%;height:15%"></i>
+<i class="hs" data-h="lateral" style="left:54%;top:10%;width:15%;height:70%"></i>
+<i class="hs" data-h="fresta" style="left:69%;top:8%;width:5%;height:82%"></i>
+<i class="hs" data-h="parede" style="left:75%;top:4%;width:25%;height:80%"></i></div>
+<div class="msg" id="smsg" style="min-height:44px;color:#e8e4da;font:17px/1.5 'Special Elite',monospace"></div><div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="tip">Toque em volta do piano pra examinar.</span><button id="sExit">Sair</button></div></div></div>
+<div id="phone" class="hide"><div class="ph"><div class="notch"></div>
+<div class="lock"><div class="hr">8:41</div><div class="dt">segunda-feira, 16 de março</div>
+<div class="nt"><small><span>Mensagens</span><span>agora</span></small><b>Número desconhecido</b><p>Um de vocês já sabia.</p></div></div>
+<div class="chat"><header><i>?</i><span>Número desconhecido</span></header><div class="body"><div class="day">hoje, 8:41</div><div class="bb">Um de vocês já sabia.<small>8:41</small></div></div><div class="ty">Este número não está nos seus contatos.</div></div>
+<div class="hint">Toque pra abrir</div></div></div>
+<div id="c2hud"><span class="tm">3:30</span><span class="pi">Pistas 0/2</span><span class="aw"></span></div><div id="c2toast"></div><div id="alarmFx"></div>
+<div id="fail" class="hide"><div class="band"><b>se lascou</b><span id="failWhy"></span></div><button id="failBtn">Tentar de novo</button></div>
+<div id="intro" class="layer hide"><div id="logo" class="hide"><span class="lg"><span class="the">The</span><span class="ac">acordo</span><span class="cf">Confidencial</span></span></div><div id="type"></div><div id="hint">Toque ou clique para avançar</div></div>
+
+<div id="scan"></div>
+<div id="prompt" class="hide"></div>
+<div id="chap" class="hide">Capítulo 1 · A transferência</div>
+<div id="tut" class="hide"><div class="ring"></div><div class="card"><span class="k neon" id="tutK"></span><p id="tutT"></p><small>Toque ou clique pra continuar</small></div></div><div id="hintT"></div><div id="saveT"><i></i>Jogo salvo</div><div id="mm" class="hide"><div id="obj"></div><canvas id="mmc" width="200" height="130"></canvas></div>
+<div id="integ"><svg width="30" height="34" viewBox="0 0 30 34"><path d="M15 2 L27 7 V17 C27 25 21 30 15 32 C9 30 3 25 3 17 V7 Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path id="crack" d="M15 8 L12 16 L17 19 L13 27" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="integT"></span></div>
+
+<div id="dlg" class="hide"><img id="dPic" alt=""><div><div id="dName"></div><div id="dText"></div></div><div id="dMore">›</div></div>
+
+<div id="dec" class="layer hide"><div class="box"><div id="dQ"></div><div id="dOpts"></div><div id="bar"><div id="barF"></div></div></div><div id="hes" class="hide">Você hesitou.</div></div>
+<div id="map" class="layer hide"><div class="hd"><div class="kick neon">capítulo 1</div><h2>A transferência</h2><div class="pct" id="pct">0% concluído</div></div><svg id="mapSvg" viewBox="0 0 1000 520"></svg><div id="mbar"><div id="mbarF"></div></div><div id="mnext"></div><div class="row" style="display:flex;gap:10px"><button id="bNext">Próximo capítulo</button><button id="bAgain">Jogar de novo</button></div><div id="mtip"></div></div>
+<div id="chap2" class="layer hide"><div class="ck neon">capítulo 2</div><div class="ct">Todos têm segredos</div><div class="cs" id="c2s"></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+/*@js*/
+</script>
+</body>
+</html>
