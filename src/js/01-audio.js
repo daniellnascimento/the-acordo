@@ -14,9 +14,8 @@ function noise(d,v=.15,hp=2000,dest=sfx){ if(!A)return; const b=A.createBuffer(1
 let kbBuf=null, msBuf=null;
 // Sons curtos ficam em arquivos dentro de snd/ (antes eram texto base64 dentro do código).
 const fetchBin=f=>fetch('snd/'+f).then(r=>{ if(!r.ok)throw new Error(f); return r.arrayBuffer(); });
-function pcmBuf(ab){ const v=new Int16Array(ab), buf=A.createBuffer(1,v.length,22050), c=buf.getChannelData(0); for(let i=0;i<v.length;i++)c[i]=v[i]/32768; return buf; }
 let sfxAsked=false;
-function loadSfx(){ loadPista(); if(!A||sfxAsked)return; sfxAsked=true; Promise.all([fetchBin('kb.pcm'),fetchBin('ms.pcm')]).then(([a,b])=>{ kbBuf=pcmBuf(a); msBuf=pcmBuf(b); }).catch(()=>{ sfxAsked=false; }); }
+function loadSfx(){ loadPista(); if(!A||sfxAsked)return; sfxAsked=true; Promise.all([fetchBin('kb.wav'),fetchBin('ms.wav')].map(p=>p.then(ab=>A.decodeAudioData(ab)))).then(([a,b])=>{ kbBuf=a; msBuf=b; }).catch(()=>{ sfxAsked=false; }); }
 function slice(buf,i,len,vol,rate){ const s=A.createBufferSource(); s.buffer=buf; s.playbackRate.value=rate; const g=A.createGain(); g.gain.value=vol; s.connect(g); g.connect(sfx); s.start(0,i*len,len); }
 let lastKey=0, lastClip=-1; const key=(force)=>{ if(!A)return; loadSfx(); const n0=A.currentTime; if(!force&&n0-lastKey<.06+Math.random()*.05)return; lastKey=n0; if(!kbBuf)return;
   let k; do{k=Math.floor(Math.random()*10);}while(k===lastClip); lastClip=k; slice(kbBuf,k,1874/22050,.55+Math.random()*.25,.94+Math.random()*.12); };
