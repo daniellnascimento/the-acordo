@@ -41,6 +41,8 @@ $('scanB').onclick=e=>{ e.stopPropagation(); scan(); };
 $('pauseB').onclick=e=>{ e.stopPropagation(); openPause(); };
 $('pCont').onclick=()=>closePause();
 $('pSave').onclick=()=>{ saveGame({done:false}); $('pSave').textContent='Jogo salvo'; setTimeout(()=>$('pSave').textContent='Salvar o jogo',1500); };
-$('pQuit').onclick=()=>{ S.state=S.pausePrev||'play'; saveGame({done:false}); setTimeout(()=>location.reload(),150); };
+$('pQuit').onclick=()=>{ S.state=S.pausePrev||'play'; saveGame({done:false}); SS.set('theacordo.visto','1'); SS.set('theacordo.menu','1'); setTimeout(()=>location.reload(),150); };
+// Voltando do Sair: vai direto ao menu, sem splash nem abertura (o som volta no primeiro toque).
+if(SS.get('theacordo.menu')){ SS.del('theacordo.menu'); toTitle(); const ac=()=>{ try{ A.resume&&A.resume(); }catch(_){} removeEventListener('pointerdown',ac,true); removeEventListener('keydown',ac,true); }; addEventListener('pointerdown',ac,true); addEventListener('keydown',ac,true); }
 $('pVol').oninput=e=>{ const v=e.target.value/100; if(MASTER)MASTER.gain.setTargetAtTime(v,A.currentTime,.05); try{ localStorage.setItem('theacordo.vol',v); }catch(_){} };
 }

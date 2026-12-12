@@ -94,7 +94,7 @@ button:hover,button:focus-visible{border-color:var(--teal);color:#fff;outline:no
 #load .left p{margin:0;color:#c9c5bc;font-size:18px;max-width:520px;min-height:84px;transition:opacity .4s}
 #load .right{position:absolute;inset:0;overflow:hidden;background:#06070a;z-index:0}
 #load .left{position:relative;z-index:2;background:linear-gradient(90deg,#06070af2 55%,#06070a00);max-width:none!important;flex:0 0 min(560px,60vw)}
-#load .right img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:70% center;opacity:0;transition:opacity 1.6s ease-in-out;mask-image:linear-gradient(90deg,transparent,#000 25%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%)}
+#load .right img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:70% center;opacity:0;transition:opacity .9s ease-in-out;mask-image:linear-gradient(90deg,transparent,#000 25%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%)}
 #load .right img{transform:scale(1.04);will-change:transform}
 #load .right img.on,#load .right img.prev{animation:kb 6s linear forwards}#load .right img.on{opacity:1;z-index:2}#load .right img.prev{opacity:1;z-index:1}
 #load .right .who{position:absolute;left:24px;bottom:70px;font:700 34px "Rethink Sans";color:#fff;text-shadow:0 2px 12px #000}

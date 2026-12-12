@@ -67,7 +67,8 @@ function trailerMusic(){ trG=A.createGain(); trG.gain.value=1; trG.connect(mus);
   // riser e pancada final
   const rs=A.createOscillator(),rg=A.createGain();rs.type='sawtooth';rs.frequency.setValueAtTime(200,END-3);rs.frequency.exponentialRampToValueAtTime(1800,END);rg.gain.setValueAtTime(0,END-3);rg.gain.linearRampToValueAtTime(.05,END-.05);rg.gain.linearRampToValueAtTime(0,END);rs.connect(rg);rg.connect(trG);rs.start(END-3);rs.stop(END+.1);
   T(41.2,END,4,'sawtooth',.25,30,400); T(41.2,END,4,'sine',.6); T(61.7,END,3.5,'sawtooth',.14,40,600); T(82.4,END,3,'sawtooth',.1,55,700); N(END,1.2,.18,80); N(END,.4,.12,2500); }
-function startTrailer(){ if(S.state!=='splash')return; audio(); A.resume&&A.resume(); $('splash').classList.add('hide'); S.state='trailer'; caio.g.visible=lara.g.visible=false;
+const SS={get:k=>{try{return sessionStorage.getItem(k);}catch(_){return null;}},set:(k,v)=>{try{sessionStorage.setItem(k,v);}catch(_){}},del:k=>{try{sessionStorage.removeItem(k);}catch(_){}}};
+function startTrailer(){ if(S.state!=='splash')return; audio(); A.resume&&A.resume(); if(SS.get('theacordo.visto')){ toTitle(); return; } $('splash').classList.add('hide'); S.state='trailer'; caio.g.visible=lara.g.visible=false;
   const el=$('trailer'); el.classList.remove('hide'); $('ldIcon').classList.remove('hide'); showTips(); trailerMusic(); let at=0;
   scene.fog=new THREE.FogExp2(0x07080a,.06);
   el.innerHTML=SHOTS.map((s,i)=>!s.t?`<div class="shot${s.art?' art':''}" data-i="${i}" ${s.art?`style="background-image:url(${s.art})"`:''}></div>`:`<div class="shot${s.art?' art':''}" data-i="${i}" ${s.art?`style="background-image:url(${s.art})"`:''}><div><div class="big">${s.t}</div>${s.s?`<div class="sub">${s.s}</div>`:''}</div></div>`).join('');
@@ -77,7 +78,7 @@ function trailerFrame(now){ const el=Math.max(0,(now-TS.t0)/1000); if(el>=TS.tot
   let i=TS.starts.findLastIndex(s=>el>=s); if(i!==TS.i){ const old=TS.i; TS.i=i; document.querySelectorAll('#trailer .shot').forEach(s=>{ const n=+s.dataset.i; s.classList.toggle('on',n===i); if(n===old&&SHOTS[old]&&SHOTS[old].art&&SHOTS[i].art){ s.classList.add('prev'); setTimeout(()=>s.classList.remove('prev'),1600); } }); }
   const s=SHOTS[i], k=Math.min(1,(el-TS.starts[i])/s.d); if(s.art){ $('tfade').style.opacity=0; return false; } const nx=SHOTS[i+1]; $('tfade').style.opacity=(k<.12&&i>0)?Math.max(0,1-k/.12)*.9:(k>.88&&nx&&!nx.art)?(k-.88)/.12*.9:0;
    tcam.position.set(...s.a.map((v,j)=>v+(s.b[j]-v)*k)); tcam.lookAt(...s.l); tcam.aspect=innerWidth/innerHeight; tcam.updateProjectionMatrix(); return true; }
-function endTrailer(){ if(S.state!=='trailer')return; stopOpening(); if(trG){trG.gain.setTargetAtTime(0,A.currentTime,.3);} scene.fog=null; caio.g.visible=lara.g.visible=true; $('tfade').style.opacity=0; $('ttitle').style.opacity=0; $('trailer').classList.add('hide'); $('ldIcon').classList.add('hide'); hideTips(); S.state='splash'; toTitle(); }
+function endTrailer(){ if(S.state!=='trailer')return; SS.set('theacordo.visto','1'); stopOpening(); if(trG){trG.gain.setTargetAtTime(0,A.currentTime,.3);} scene.fog=null; caio.g.visible=lara.g.visible=true; $('tfade').style.opacity=0; $('ttitle').style.opacity=0; $('trailer').classList.add('hide'); $('ldIcon').classList.add('hide'); hideTips(); S.state='splash'; toTitle(); }
 
 /* ---------- tela de carregamento ---------- */
 
@@ -90,7 +91,7 @@ function hideTips(){ clearInterval(tipIv); $('tipPill').classList.add('hide'); }
 // Carregamento: completo (todo o elenco) só na primeira vez; entre capítulos é rápido.
 function loading(cb,quick){ S.state='load'; S.loadReady=false; const L=$('lart'); L.querySelectorAll('img').forEach(i=>i.remove());
   (quick?['k11']:['k1','k2','k8','k9','k12','k5','k10','k3','k4','k11']).map(k=>'art/'+k+'.jpg').forEach(src=>{const im=new Image();im.src=src;if(src.endsWith('k11.jpg'))im.className='grp';L.insertBefore(im,L.firstChild);}); $('load').classList.remove('hide'); $('ldIcon').classList.remove('hide'); showTips(); $('lart').querySelector('.spin').innerHTML='<i></i>Carregando';
-  const ims=[...L.querySelectorAll('img')].reverse(); let n=0; const show=()=>{ims.forEach((im,j)=>{ const was=im.classList.contains('on'), now=j===n%ims.length; im.classList.toggle('on',now); if(was&&!now){ im.classList.add('prev'); setTimeout(()=>im.classList.remove('prev'),2000); } }); $('ltip').textContent=TIPS[n%TIPS.length]; n++;};
+  const ims=[...L.querySelectorAll('img')].reverse(); let n=0; const show=()=>{ims.forEach(im=>{ if(!im.classList.contains('on'))im.classList.remove('prev'); }); ims.forEach((im,j)=>{ const was=im.classList.contains('on'), now=j===n%ims.length; im.classList.toggle('on',now); if(was&&!now){ im.classList.add('prev'); clearTimeout(im._pv); im._pv=setTimeout(()=>im.classList.remove('prev'),1000); } }); $('ltip').textContent=TIPS[n%TIPS.length]; n++;};
   show(); const iv=setInterval(show,quick?1200:1400); drone([36.7,55],260,.05);
   const fin=()=>{ clearInterval(iv); S.loadDone=null; $('ldIcon').classList.add('hide'); hideTips(); const L2=$('load');
     try{ cb(); }catch(err){ console.error(err); } try{ R.compile(scene,cam); }catch(_){}
