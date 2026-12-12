@@ -20,14 +20,14 @@ function continueGame(d){ if(d.fresh&&START[d.cap]){ SAVE_FIELDS.forEach(k=>{ if
   if(d.done){ endProto(); return; } say([{t:'Você volta de onde parou. O lounge continua em silêncio.',th:1}]); }
 $('splash').onclick=()=>startTrailer();
 /* ---------- retratos ---------- */
-const CH={caio:{shirt:0x00b7ac,pants:0x1a2240,shoes:0xeeeeee,skin:0xc99a74,hair:0x3a2418,wavy:1,belly:1,h:.98,w:.66},
- lara:{shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xd29a74,hair:0x6a4428,long:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.58,belly:1},
- bia:{shirt:0xf3efe6,cardigan:0xc8902c,pants:0x1c1c20,shoes:0x111111,skin:0xd9a07a,hair:0x1a1414,bob:1,lips:0x9a3030,h:1.03,w:.5},
+const CH={caio:{shirt:0x00b7ac,pants:0x1a2240,shoes:0xeeeeee,skin:0xc99a74,hair:0x4a2e1c,wavy:1,belly:1,male:1,h:.98,w:.66},
+ lara:{shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xc98d62,hair:0x5a341c,bun:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.56,belly:1},
+ bia:{shirt:0xf3efe6,cardigan:0xc8902c,pants:0x1c1c20,shoes:0x111111,skin:0xd9a07a,hair:0x2e2220,bob:1,lips:0x9a3030,h:1.03,w:.5},
  julia:{shirt:0x161616,cardigan:0x9c1d4a,bomber:0x9c1d4a,pants:0x2a3550,shoes:0xeeeeee,skin:0xecc0a0,hair:0xb5421c,long:1,curls:1,glasses:1,lips:0xa03040,h:.97,w:.5},
  raissa:{shirt:0x3f6f6a,cardigan:0xc4561c,pants:0x222428,shoes:0x333333,skin:0xb07a58,hair:0x1c120c,pixie:1,lanyard:0x222222,w:.5,h:.95},
- victor:{shirt:0x151515,pants:0x3a3a3e,shoes:0x111111,skin:0x8d5a3b,hair:0x140c08,cap:0x1f8f8a,beard:1,h:1.07,w:.58},
- ivan:{shirt:0x1f6f68,cardigan:0x5b6440,pants:0x6a7078,shoes:0x2a2a2a,skin:0xebc2a2,hair:0x8a3a1a,messy:1,h:1.1,w:.42},
- ceo:{shirt:0xb3245a,collar:0x8e1c48,pants:0xc8b48a,shoes:0x5a3a20,skin:0xd2a07c,hair:0x1c1410,slick:1,belly:1,h:.96,w:.76,gecko:1}};
+ victor:{male:1,shirt:0x151515,pants:0x3a3a3e,shoes:0x111111,skin:0x8d5a3b,hair:0x140c08,cap:0x1f8f8a,beard:1,h:1.07,w:.58},
+ ivan:{shirt:0x14544f,pants:0x3a3f48,shoes:0x2a2a2a,skin:0xe8bea0,hair:0x7a3018,messy:1,male:1,stubble:0xb08060,h:1.1,w:.54},
+ ceo:{male:1,stubble:0x6a5040,shirt:0xb3245a,collar:0x8e1c48,pants:0xc8b48a,shoes:0x5a3a20,skin:0xd2a07c,hair:0x30241c,slick:1,belly:1,h:.96,w:.76,gecko:1}};
 
  
 
@@ -91,9 +91,9 @@ function hideTips(){ clearInterval(tipIv); $('tipPill').classList.add('hide'); }
 function loading(cb,quick){ S.state='load'; S.loadReady=false; const L=$('lart'); L.querySelectorAll('img').forEach(i=>i.remove());
   (quick?['k11']:['k1','k2','k8','k9','k12','k5','k10','k3','k4','k11']).map(k=>'art/'+k+'.jpg').forEach(src=>{const im=new Image();im.src=src;if(src.endsWith('k11.jpg'))im.className='grp';L.insertBefore(im,L.firstChild);}); $('load').classList.remove('hide'); $('ldIcon').classList.remove('hide'); showTips(); $('lart').querySelector('.spin').innerHTML='<i></i>Carregando';
   const ims=[...L.querySelectorAll('img')].reverse(); let n=0; const show=()=>{ims.forEach((im,j)=>{ const was=im.classList.contains('on'), now=j===n%ims.length; im.classList.toggle('on',now); if(was&&!now){ im.classList.add('prev'); setTimeout(()=>im.classList.remove('prev'),2000); } }); $('ltip').textContent=TIPS[n%TIPS.length]; n++;};
-  show(); const iv=setInterval(show,2600); drone([36.7,55],260,.05);
-  const fin=()=>{ clearInterval(iv); S.loadDone=null; $('ldIcon').classList.add('hide'); hideTips(); const L2=$('load'); L2.style.transition='opacity .9s ease-in-out'; L2.style.opacity=0; setTimeout(()=>{ L2.classList.add('hide'); L2.style.opacity=1; cb(); },900); }; S.loadDone=fin;
-  setTimeout(()=>{ if(S.loadDone===fin)fin(); },quick?2200:7800); }
+  show(); const iv=setInterval(show,quick?1200:1400); drone([36.7,55],260,.05);
+  const fin=()=>{ clearInterval(iv); S.loadDone=null; $('ldIcon').classList.add('hide'); hideTips(); const L2=$('load'); L2.style.transition='opacity .5s ease-in-out'; L2.style.opacity=0; setTimeout(()=>{ L2.classList.add('hide'); L2.style.opacity=1; cb(); },500); }; S.loadDone=fin;
+  setTimeout(()=>{ if(S.loadDone===fin)fin(); },quick?1200:4200); }
 
 /* ---------- itens e inventário ---------- */
 const ITEMS={msg:{n:'Mensagem anônima',img:'art/re_msg.jpg',d:'Chegou às 8h41, assim que eu pisei no lounge. Número desconhecido: "Um de vocês já sabia."'},

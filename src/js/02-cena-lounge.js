@@ -87,7 +87,10 @@ function person(c,parent=scene){ const g=new THREE.Group(),legs=[],arms=[], ww=c
   if(c.cardigan){box(ww+.04,.56,.32,M(c.cardigan),0,.92,-.01,g);box(.16,.52,.04,M(c.shirt),0,.94,.16,g);}
   for(const s of[-1,1]){const a=new THREE.Group();a.position.set((ww/2+.07)*s,1.17,0);box(.13,.3,.15,M(c.cardigan||c.shirt),0,-.15,0,a);box(.11,.26,.13,M(c.skin),0,-.42,0,a);g.add(a);arms.push(a);}
   box(.44,.46,.42,M(c.skin),0,1.48,0,g);
-  box(.47,.14,.45,M(c.hair),0,1.75,-.01,g); box(.47,c.long?.62:.26,.1,M(c.hair),0,c.long?1.36:1.6,-.2,g);
+  box(.47,.09,.45,M(c.hair),0,1.745,-.01,g);
+  // homem: nuca curta, ombros largos e queixo marcado; mulher de cabelo longo: mechas dos lados do rosto
+  if(c.male){ box(.47,.18,.1,M(c.hair),0,1.66,-.2,g); for(const s of[-1,1])box(.05,.14,.08,M(c.hair),.225*s,1.62,-.02,g); box(ww+.12,.12,.32,M(c.cardigan||c.shirt),0,1.16,0,g); if(c.stubble){ box(.4,.05,.03,M(c.stubble),0,1.28,.215,g); for(const s of[-1,1])box(.05,.12,.03,M(c.stubble),.19*s,1.33,.212,g); } }
+  else { box(.47,c.long?.62:.26,.1,M(c.hair),0,c.long?1.36:1.6,-.2,g); if(c.long)for(const s of[-1,1])box(.08,.5,.16,M(c.hair),.25*s,1.42,-.02,g); }
   for(const s of[-1,1]){box(.07,.08,.02,M(0xffffff),.1*s,1.52,.215,g);box(.04,.05,.02,M(0x111111),.1*s,1.51,.225,g);}
   box(.12,.03,.02,M(c.lips||0x8a4a3a),0,1.36,.215,g);
   // óculos: só a armação, pra os olhos aparecerem
@@ -99,7 +102,7 @@ function person(c,parent=scene){ const g=new THREE.Group(),legs=[],arms=[], ww=c
   if(c.messy)for(let i=0;i<7;i++)box(.13,.13,.13,M(c.hair),-.18+(i%4)*.12,1.86+(i%2)*.05,-.12+((i*7)%3)*.1,g).rotation.set(i,i*2,i);
   if(c.bob){box(.5,.36,.46,M(c.hair),0,1.56,-.03,g);box(.5,.1,.1,M(c.hair),0,1.72,.2,g);}
   // cabelos: cada um com o seu
-  if(c.wavy){box(.5,.13,.47,M(c.hair),0,1.85,0,g);box(.42,.1,.07,M(c.hair),.03,1.74,.22,g);box(.12,.12,.12,M(c.hair),-.17,1.9,.12,g).rotation.y=.5;}
+  if(c.wavy){box(.49,.07,.46,M(c.hair),0,1.83,0,g);box(.38,.08,.06,M(c.hair),.05,1.72,.22,g);box(.1,.08,.1,M(c.hair),-.16,1.86,.12,g).rotation.y=.5;}
   if(c.bun){box(.22,.2,.22,M(c.hair),0,1.98,-.1,g);for(const s of[-1,1])box(.08,.26,.12,M(c.hair),.24*s,1.55,.05,g);}
   if(c.slick){box(.48,.07,.46,M(c.hair),.02,1.84,-.02,g);box(.06,.05,.44,M(c.hair),-.12,1.88,-.02,g);}
   if(c.pixie){box(.46,.08,.12,M(c.hair),.05,1.79,.19,g).rotation.z=-.15;box(.48,.12,.44,M(c.hair),0,1.81,-.02,g);}
@@ -112,9 +115,9 @@ function person(c,parent=scene){ const g=new THREE.Group(),legs=[],arms=[], ww=c
   if(c.badge)box(.1,.14,.02,M(0xffffff),.12,.82,.17,g);
   if(c.gecko)box(.08,.05,.02,M(0x2fbf4a),.14,1.06,.16,g);
   g.scale.set(1.35,1.35*(c.h||1),1.35); parent.add(g); return {g,legs,arms}; }
-const caio=person({shirt:0x00b7ac,pants:0x1a2240,shoes:0xeeeeee,skin:0xc99a74,hair:0x3a2418,wavy:1,belly:1,h:.98,w:.66});
+const caio=person({shirt:0x00b7ac,pants:0x1a2240,shoes:0xeeeeee,skin:0xc99a74,hair:0x4a2e1c,wavy:1,belly:1,male:1,h:.98,w:.66});
 caio.g.position.set(-4.5,0,2.6); caio.g.rotation.y=Math.PI*.8;
-const lara=person({shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xd29a74,hair:0x6a4428,long:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.58,belly:1});
+const lara=person({shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xc98d62,hair:0x5a341c,bun:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.56,belly:1});
 { const ch=M(0xe8358a,0x3a0a1e,.25), chD=M(0xa02060); box(.9,.42,.8,ch,2.9,.21,-4.05); box(.9,.85,.22,chD,2.9,.62,-4.42); box(.16,.6,.8,chD,2.43,.38,-4.05); box(.16,.6,.8,chD,3.37,.38,-4.05); solid(2.9,-4.1,1.1,1); }
 lara.g.position.set(2.9,0,-3.98);
 function sitLara(on){ lara.seated=on; lara.g.position.y=on?-.17:0; lara.g.rotation.y=0; lara.legs.forEach(l=>l.rotation.x=on?-Math.PI/2.15:0); lara.arms.forEach(a=>a.rotation.x=on?-.95:0);
