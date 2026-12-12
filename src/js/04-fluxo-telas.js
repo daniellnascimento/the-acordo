@@ -21,7 +21,7 @@ function continueGame(d){ if(d.fresh&&START[d.cap]){ SAVE_FIELDS.forEach(k=>{ if
 $('splash').onclick=()=>startTrailer();
 /* ---------- retratos ---------- */
 const CH={caio:{shirt:0x00b7ac,pants:0x1a2240,shoes:0xeeeeee,skin:0xc99a74,hair:0x3a2418,wavy:1,belly:1,h:.98,w:.66},
- lara:{shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xc98d62,hair:0x5a341c,bun:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.54},
+ lara:{shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xd29a74,hair:0x6a4428,long:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.58,belly:1},
  bia:{shirt:0xf3efe6,cardigan:0xc8902c,pants:0x1c1c20,shoes:0x111111,skin:0xd9a07a,hair:0x1a1414,bob:1,lips:0x9a3030,h:1.03,w:.5},
  julia:{shirt:0x161616,cardigan:0x9c1d4a,bomber:0x9c1d4a,pants:0x2a3550,shoes:0xeeeeee,skin:0xecc0a0,hair:0xb5421c,long:1,curls:1,glasses:1,lips:0xa03040,h:.97,w:.5},
  raissa:{shirt:0x3f6f6a,cardigan:0xc4561c,pants:0x222428,shoes:0x333333,skin:0xb07a58,hair:0x1c120c,pixie:1,lanyard:0x222222,w:.5,h:.95},

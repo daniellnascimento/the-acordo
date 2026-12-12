@@ -782,7 +782,7 @@ function person(c,parent=scene){ const g=new THREE.Group(),legs=[],arms=[], ww=c
   g.scale.set(1.35,1.35*(c.h||1),1.35); parent.add(g); return {g,legs,arms}; }
 const caio=person({shirt:0x00b7ac,pants:0x1a2240,shoes:0xeeeeee,skin:0xc99a74,hair:0x3a2418,wavy:1,belly:1,h:.98,w:.66});
 caio.g.position.set(-4.5,0,2.6); caio.g.rotation.y=Math.PI*.8;
-const lara=person({shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xc98d62,hair:0x5a341c,bun:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.54});
+const lara=person({shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xd29a74,hair:0x6a4428,long:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.58,belly:1});
 { const ch=M(0xe8358a,0x3a0a1e,.25), chD=M(0xa02060); box(.9,.42,.8,ch,2.9,.21,-4.05); box(.9,.85,.22,chD,2.9,.62,-4.42); box(.16,.6,.8,chD,2.43,.38,-4.05); box(.16,.6,.8,chD,3.37,.38,-4.05); solid(2.9,-4.1,1.1,1); }
 lara.g.position.set(2.9,0,-3.98);
 function sitLara(on){ lara.seated=on; lara.g.position.y=on?-.17:0; lara.g.rotation.y=0; lara.legs.forEach(l=>l.rotation.x=on?-Math.PI/2.15:0); lara.arms.forEach(a=>a.rotation.x=on?-.95:0);
@@ -1023,7 +1023,7 @@ function continueGame(d){ if(d.fresh&&START[d.cap]){ SAVE_FIELDS.forEach(k=>{ if
 $('splash').onclick=()=>startTrailer();
 /* ---------- retratos ---------- */
 const CH={caio:{shirt:0x00b7ac,pants:0x1a2240,shoes:0xeeeeee,skin:0xc99a74,hair:0x3a2418,wavy:1,belly:1,h:.98,w:.66},
- lara:{shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xc98d62,hair:0x5a341c,bun:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.54},
+ lara:{shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xd29a74,hair:0x6a4428,long:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.58,belly:1},
  bia:{shirt:0xf3efe6,cardigan:0xc8902c,pants:0x1c1c20,shoes:0x111111,skin:0xd9a07a,hair:0x1a1414,bob:1,lips:0x9a3030,h:1.03,w:.5},
  julia:{shirt:0x161616,cardigan:0x9c1d4a,bomber:0x9c1d4a,pants:0x2a3550,shoes:0xeeeeee,skin:0xecc0a0,hair:0xb5421c,long:1,curls:1,glasses:1,lips:0xa03040,h:.97,w:.5},
  raissa:{shirt:0x3f6f6a,cardigan:0xc4561c,pants:0x222428,shoes:0x333333,skin:0xb07a58,hair:0x1c120c,pixie:1,lanyard:0x222222,w:.5,h:.95},
