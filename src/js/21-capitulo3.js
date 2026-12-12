@@ -109,7 +109,12 @@ function cap3Frame(now){ const s=SC.c3; if(!s)return; const c=S.c3||{}, st=c.ste
   if(st&&live){ if(p.x>4.1&&p.x<5.9&&p.z<-.5&&p.z>-1.9)c3EnterTI(); } }
 // Três segundos parado na mira de uma câmera: a segurança sobe e o capítulo recomeça.
 function c3Spotted(){ dest=null; path=[]; tone(1760,0,.12,'square',.08); tone(1760,.2,.12,'square',.08); tone(1320,.4,.2,'square',.08); const f=$('flashR'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),500);
-  S.busy=true; say([{t:'A luz vermelha da câmera fica acesa em cima de mim. Tempo demais.',th:1},{n:'Bruno',t:'(no rádio da segurança) Caio. Parado aí. Tô descendo.'}],()=>fail('A câmera te filmou por tempo demais. A segurança te pegou.','chapter')); }
+  S.busy=true;
+  // o Bruno já está no andar: vem andando até o Caio. Ainda não desceu: está na sala de monitoramento, dois andares acima, e avisa pelo celular que está descendo
+  if(ivanP.g.visible){ const p=caio.g.position; walkTo2(ivanP,[p.x+.9,p.z+.4],1500,()=>{ ivanP.g.lookAt(p.x,0,p.z); });
+    say([{t:'A luz vermelha da câmera fica acesa em cima de mim. Tempo demais.',th:1},{n:'Bruno',t:'(ele vem na minha direção, celular na mão) Eu tô vendo tudo na câmera, Caio. Faz tempo. Parado aí.'}],()=>fail('O Bruno te viu nas câmeras e te pegou.','chapter')); return; }
+  phoneMsg({from:'Bruno',text:'Te vi na câmera. Fica aí que eu tô descendo.'},()=>{ ivanP.g.position.set(.6,0,-4.3); ivanP.g.visible=true; const p=caio.g.position; walkTo2(ivanP,[p.x+.9,p.z+.4],2600,()=>{});
+    say([{t:'A luz vermelha da câmera fica acesa em cima de mim. Tempo demais.',th:1},{t:'O elevador apita. É ele.',th:1},{n:'Bruno',t:'Boa noite, Caio. Procurando alguma coisa?'}],()=>fail('A câmera te filmou por tempo demais e o Bruno desceu pra te pegar.','chapter')); }); }
 let SNAP3=null;
 function c3Retry(){ const s=SC.c3; for(const n in s.doors){ const d=s.doors[n]; d.open=false; d.c.off=false; d.mesh.scale.x=1; d.mesh.position.x=d.x; d.lock.material.color.setHex(0xff3355); } resetColl('c3');
   if(SNAP3){ INV.length=0; SNAP3.INV.forEach(k=>INV.push(k)); S.integ=SNAP3.integ; S.ssd=SNAP3.ssd; } S.c3={}; S.used={}; setHeat(0); mood(.55,.45,.5,0xffa060); S.obj=5; HS.proposta.label='olhar a mesa da Bianca';

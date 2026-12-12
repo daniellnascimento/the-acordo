@@ -20,14 +20,14 @@ function continueGame(d){ if(d.fresh&&START[d.cap]){ SAVE_FIELDS.forEach(k=>{ if
   if(d.done){ endProto(); return; } say([{t:'Você volta de onde parou. O lounge continua em silêncio.',th:1}]); }
 $('splash').onclick=()=>startTrailer();
 /* ---------- retratos ---------- */
-const CH={caio:{shirt:0x00b7ac,pants:0x1a2240,shoes:0xeeeeee,skin:0xc99a74,hair:0x3a2418,w:.6},
- lara:{shirt:0xf2f2ee,cardigan:0x3dbf6a,pants:0x8a8f98,shoes:0xeeeeee,skin:0xd8a77f,hair:0x4a2c1c,long:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.56},
- bia:{shirt:0xf3efe6,cardigan:0xc8902c,pants:0xc8902c,shoes:0x222222,skin:0xd2a07a,hair:0x111111,bob:1,lips:0x9a3030,w:.52},
- julia:{shirt:0x161616,cardigan:0xe8358a,pants:0x161616,shoes:0xeeeeee,skin:0xd9a882,hair:0x7a3418,long:1,glasses:1,w:.52},
- raissa:{shirt:0x9a9a9a,cardigan:0xe8641c,pants:0x222428,shoes:0x333333,skin:0xc89070,hair:0x2a1810,badge:1,w:.52},
- victor:{shirt:0x151515,pants:0x1a2240,shoes:0x222222,skin:0xc18a62,hair:0x1a120c,cap:0x00c2c7,beard:1,w:.56},
- ivan:{shirt:0x00b7ac,pants:0x5a6070,shoes:0xdddddd,skin:0xd9ad88,hair:0x5a2c18,messy:1,w:.46},
- ceo:{shirt:0xfbb4c4,pants:0xc8b48a,shoes:0x5a3a20,skin:0xd9ad7f,hair:0x111111,w:.74,gecko:1}};
+const CH={caio:{shirt:0x00b7ac,pants:0x1a2240,shoes:0xeeeeee,skin:0xc99a74,hair:0x3a2418,wavy:1,belly:1,h:.98,w:.66},
+ lara:{shirt:0xf2f2ee,cardigan:0x5f7a2a,pants:0x2b2f38,shoes:0xeeeeee,skin:0xc98d62,hair:0x5a341c,bun:1,curls:1,glasses:1,headset:1,hoops:1,lips:0xb02a2a,w:.54},
+ bia:{shirt:0xf3efe6,cardigan:0xc8902c,pants:0x1c1c20,shoes:0x111111,skin:0xd9a07a,hair:0x1a1414,bob:1,lips:0x9a3030,h:1.03,w:.5},
+ julia:{shirt:0x161616,cardigan:0x9c1d4a,bomber:0x9c1d4a,pants:0x2a3550,shoes:0xeeeeee,skin:0xecc0a0,hair:0xb5421c,long:1,curls:1,glasses:1,lips:0xa03040,h:.97,w:.5},
+ raissa:{shirt:0x3f6f6a,cardigan:0xc4561c,pants:0x222428,shoes:0x333333,skin:0xb07a58,hair:0x1c120c,pixie:1,lanyard:0x222222,w:.5,h:.95},
+ victor:{shirt:0x151515,pants:0x3a3a3e,shoes:0x111111,skin:0x8d5a3b,hair:0x140c08,cap:0x1f8f8a,beard:1,h:1.07,w:.58},
+ ivan:{shirt:0x1f6f68,cardigan:0x5b6440,pants:0x6a7078,shoes:0x2a2a2a,skin:0xebc2a2,hair:0x8a3a1a,messy:1,h:1.1,w:.42},
+ ceo:{shirt:0xb3245a,collar:0x8e1c48,pants:0xc8b48a,shoes:0x5a3a20,skin:0xd2a07c,hair:0x1c1410,slick:1,belly:1,h:.96,w:.76,gecko:1}};
 
  
 
