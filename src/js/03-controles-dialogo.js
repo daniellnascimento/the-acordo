@@ -82,14 +82,15 @@ function tutorial(done){ let seen=false; try{ seen=!!localStorage.getItem('theac
     else { Object.assign(ring.style,{left:'50%',top:'50%',width:'0px',height:'0px',opacity:1,borderWidth:'0px'}); $('tut').querySelector('.card').style.top='50%'; } };
   T.onclick=()=>{ i++; if(i>=TUT.length){ T.classList.add('hide'); T.onclick=null; S.busy=false; try{ localStorage.setItem('theacordo.tut','1'); }catch(e){} done(); return; } show(); };
   show(); }
-const HINTS=['A Lara está perto do piano. Toque nela pra conversar.','Examine o chão perto do piano e o próprio piano. A seta rosa mostra o que dá pra examinar.','A saída é a porta de vidro no fundo do lounge, que dá pro elevador. Siga a seta rosa.',''];
+const HINTS=['A Lara está na poltrona rosa, no canto do lounge. Toque nela pra conversar.','Examine o chão perto do piano e o próprio piano. A seta rosa mostra o que dá pra examinar.','A saída é a porta de vidro no fundo do lounge, que dá pro elevador. Siga a seta rosa.',''];
 function showHint(t){ if(!t)return; const el=$('hintT'); el.innerHTML='<b>Dica</b> '+t; el.classList.add('on'); tone(880,0,.25,'sine',.05); tone(1318,.12,.4,'sine',.04); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),7000); }
 
 /* ---------- diálogo ---------- */
 let queue=[],typing=null,full='',done=null;
 function say(lines,cb){ queue=lines.slice(); done=cb; S.busy=true; dest=null; pend=null; path=[]; $('prompt').classList.add('hide'); $('dlg').classList.remove('hide'); next(); }
 function next(){ if(typing){clearInterval(typing);typing=null;$('dText').textContent=full;return;}
-  const l=queue.shift(); if(!l){ $('dlg').classList.add('hide'); S.busy=false; const d=done;done=null; d&&d(); return; }
+  const l=queue.shift(); if(!l){ $('dlg').classList.add('hide'); S.busy=false; S.dlgEnd=performance.now(); const d=done;done=null; d&&d(); return; }
+  if(l.n==='Número desconhecido'){ $('dlg').classList.add('hide'); if(l.fx)l.fx(); phoneMsg({from:l.n,text:l.t,hora:l.hora,relogio:l.relogio},()=>{ S.busy=true; $('dlg').classList.remove('hide'); next(); }); return; }
   if(l.fx)l.fx(); const pic=PIC[l.n]; $('dPic').classList.toggle('hide',!pic); if(pic)$('dPic').src=pic;
   $('dName').textContent=l.n||''; $('dText').className=l.th?'th':''; full=l.t; let i=0; $('dText').textContent='';
   typing=setInterval(()=>{ $('dText').textContent=full.slice(0,++i); if(full[i-1]&&full[i-1]!==' ')key(); if(i>=full.length){clearInterval(typing);typing=null;} },32); }
@@ -149,10 +150,11 @@ function onKey(e){ const k=e.key.toLowerCase();
   if(S.state==='ovl'){ if(k==='escape')$('ovl')._close(); return; }
   if(S.state!=='play'&&S.state!=='cut')return;
   if(!$('dlg').classList.contains('hide')&&(k==='enter'||k===' '||k==='e')){next();return;}
-  if(!S.busy&&(k==='e'||k===' '||k==='enter')&&target)act(target); }
+  // a tecla que fecha uma fala não pode abrir outra interação sem querer
+  if(!S.busy&&(k==='e'||k===' '||k==='enter')&&target&&performance.now()-(S.dlgEnd||0)>450)act(target); }
 $('dlg').onclick=()=>next(); $('intro').onclick=()=>S.introNext&&S.introNext();
 const freeNow=()=>$('dlg').classList.contains('hide')&&$('dec').classList.contains('hide')&&!S.picking&&!S.insp;
-function endProto(){ S.state='leaving'; S.busy=true; pend=null; dest=null; saveGame({done:true}); try{localStorage.setItem('acordo.save',JSON.stringify({cap:1,ssd:!!S.ssd,d1:S.d1,d2:S.d2,bonus:{tecla:!!S.bonus,cracha:!!S.badge,bilhete:!!S.board,chave:!!S.key},integ:S.integ}));}catch(e){}
+function endProto(){ S.state='leaving'; S.busy=true; pend=null; dest=null; saveGame({cap:(S.cap||1)+1,fresh:true,done:false}); try{localStorage.setItem('acordo.save',JSON.stringify({cap:1,ssd:!!S.ssd,d1:S.d1,d2:S.d2,bonus:{tecla:!!S.bonus,cracha:!!S.badge,bilhete:!!S.board,chave:!!S.key},integ:S.integ}));}catch(e){}
   setTimeout(function mapGo(){ if(!freeNow())return setTimeout(mapGo,300); S.state='map'; tension=false; ['mm','chap','prompt','invB'].forEach(i=>$(i).classList.add('hide'));
   const told=S.d2===0, m1=S.d1===0, TK=!!S.talked, B=!!S.bonus, C=!!S.badge;
   const N={l:{x:90,y:215,t:'Lounge',on:1},a:{x:290,y:120,t:'Mostrou a mensagem',on:TK&&m1},b:{x:290,y:310,t:'Negou a mensagem',on:TK&&!m1},m:{x:490,y:215,t:'Marcas no chão',on:!!S.marks},x:{x:490,y:395,t:'Crachá no sofá',on:C},s:{x:690,y:215,t:'SSD atrás do piano',on:!!S.ssd},o:{x:890,y:215,t:S.d3===0?'Foi atrás do Bruno':S.d3===1?'Saiu sozinho':'Saiu do lounge',on:!S.ssd},k:{x:690,y:395,t:'Tecla desafinada',on:B},q:{x:490,y:475,t:'Bilhete atrás da foto',on:!!S.board},y:{x:690,y:475,t:'Chave no vaso',on:!!S.key},c:{x:890,y:120,t:'Mostrou o SSD',on:told},g:{x:890,y:310,t:'Disfarçou',on:S.ssd&&!told}};

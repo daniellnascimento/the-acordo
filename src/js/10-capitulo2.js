@@ -246,7 +246,7 @@ function startCap2(resume,d){ S.cap=2; S.used={}; S.nexting=false; S.c2=S.c2||{}
     typewriter(['*Oitavo andar.* Dez e meia da manhã. O escritório finge que é uma segunda-feira normal.','Todo mundo estava na última reunião. *Todo mundo tem uma versão.* E, até agora, nenhuma bate com a outra.'],()=>{
       $('intro').classList.add('hide'); ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; S.busy=false;
       c2Snap(); S.c2.t=C2_TIME; say([{t:'O escritório. A Lara no lounge, a Bianca na mesa dela, a Nina trancada na sala de reunião. A Elisa sumiu pro corredor dos fundos.',th:1},{n:'Número desconhecido',t:'O Ricardo e o Bruno sobem às 10h34. Se eu fosse você, não estaria de mãos vazias.',fx:()=>{tone(220,0,.12,'square',.05);tone(220,.18,.12,'square',.05);}},{t:'Três minutos e meio. Pelo menos duas pistas antes deles chegarem.',th:1}]); }); },1600); },4600); }
-function endCap2(){ S.state='leaving'; S.busy=true; pend=null; dest=null; saveGame({done:true});
+function endCap2(){ S.state='leaving'; S.busy=true; pend=null; dest=null; saveGame({cap:(S.cap||1)+1,fresh:true,done:false});
   setTimeout(function mapGo(){ if(!freeNow())return setTimeout(mapGo,300); S.state='map'; tension=false; ['mm','chap','prompt','invB'].forEach(i=>$(i).classList.add('hide'));
     $('map').querySelector('.kick').textContent='capítulo 2'; $('map').querySelector('h2').textContent='Todos têm segredos';
     const c=S.c2;

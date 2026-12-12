@@ -1,0 +1,215 @@
+"""Jogada completa, do Novo jogo ao final, como um jogador faria.
+
+Passa pelos 5 capítulos usando os botões reais entre capítulos (Próximo capítulo),
+recarrega a página no meio (Continuar) para checar que capítulo fechado não volta,
+testa a zona restrita do capítulo 3, o X do quadro no capítulo 4 e registra
+qualquer erro de JavaScript, travamento ou tela fora do esperado.
+
+Uso: python3 jogada_completa.py [final]   (final: 0 = entregar, 1 = guardar, 2 = aceitar a proposta)
+"""
+import asyncio, subprocess, time, sys, json
+from playwright.async_api import async_playwright
+
+PORT = 8781
+ROOT = '/tmp/t'
+FINAL = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+PROBLEMAS = []
+LOG = []
+
+def nota(msg):
+    print(msg, flush=True); LOG.append(msg)
+
+def problema(msg):
+    print('!! ' + msg, flush=True); PROBLEMAS.append(msg)
+
+async def main():
+    srv = subprocess.Popen(['python3', '-m', 'http.server', str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
+        pg = await b.new_page(viewport={'width': 1280, 'height': 720})
+        erros = []
+        pg.on('pageerror', lambda e: erros.append(str(e)))
+        await pg.goto(f'http://localhost:{PORT}/index.html'); await pg.wait_for_timeout(600)
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('theacordo.tut','1')")
+
+        async def st():
+            return await pg.evaluate("""()=>({s:__t.S.state,b:__t.S.busy,cap:__t.S.cap,
+              dlg:!document.getElementById('dlg').classList.contains('hide'), dec:!document.getElementById('dec').classList.contains('hide'),
+              pk:!!__t.S.picking, ovl:!document.getElementById('ovl').classList.contains('hide'),
+              map:!document.getElementById('map').classList.contains('hide'), fail:!document.getElementById('fail').classList.contains('hide'),
+              ph:!document.getElementById('phone').classList.contains('hide'), txt:document.getElementById('dText').textContent})""")
+
+        async def adv(escolha=0, n=200):
+            """Avança falas, celular e itens. Para quando o jogador fica livre, num painel, no mapa ou numa decisão."""
+            for _ in range(n):
+                x = await st()
+                if x['fail']: return 'fail'
+                if x['map'] and x['s'] == 'map': return 'map'
+                if x['ovl']: return 'ovl'
+                if x['s'] in ('piano', 'piano2'): return 'painel'
+                if x['dec']:
+                    bs = await pg.query_selector_all('#dOpts button')
+                    if bs:
+                        q = await pg.inner_text('#dQ'); nota(f'   decisão: {q} -> opção {min(escolha, len(bs)-1)+1}')
+                        await bs[min(escolha, len(bs)-1)].click(); await pg.wait_for_timeout(1500); continue
+                if x['ph']:
+                    await pg.wait_for_timeout(700); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500); continue
+                if x['pk'] or x['dlg'] or x['s'] in ('intro', 'cut'):
+                    await pg.keyboard.press('Enter'); await pg.wait_for_timeout(120); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(160); continue
+                if x['s'] == 'play' and not x['b']: return 'livre'
+                await pg.wait_for_timeout(300)
+            x = await st(); problema(f'travou esperando: {x}'); return 'travou'
+
+        async def usar(k, escolha=0, esperado=None):
+            ok = await pg.evaluate("k=>!!__t.HS[k]&&__t.HS[k].on()", k)
+            if not ok:
+                problema(f'cap {(await st())["cap"]}: ponto "{k}" indisponível quando o jogador iria usar'); return 'off'
+            await pg.evaluate("k=>{const h=__t.HS[k],s=h.spot||h.at; __t.caio.g.position.set(s.x,0,s.z); __t.act(k);}", k)
+            await pg.wait_for_timeout(350); r = await adv(escolha)
+            nota(f'  {k} -> {r}')
+            if esperado and r != esperado: problema(f'"{k}" terminou em {r}, esperado {esperado}')
+            return r
+
+        async def proximo_capitulo(n):
+            for _ in range(40):
+                if (await st())['map']: break
+                await pg.wait_for_timeout(500); await adv()
+            await pg.wait_for_timeout(7000)
+            await pg.screenshot(path=f'{ROOT}/jg_mapa{n-1}.png')
+            t0 = time.time(); await pg.click('#bNext')
+            for _ in range(80):
+                x = await st()
+                if x['cap'] == n and x['s'] in ('intro', 'play', 'cut', 'chap2'): break
+                await pg.wait_for_timeout(250)
+            nota(f'== capítulo {n}: carregou em {time.time()-t0:.1f}s')
+            if time.time() - t0 > 6: problema(f'carregamento do capítulo {n} demorou {time.time()-t0:.1f}s')
+            r = await adv(); x = await st()
+            if x['cap'] != n: problema(f'esperava capítulo {n}, veio {x["cap"]}')
+            return r
+
+        # ---------- capítulo 1 ----------
+        await pg.click('#splash'); await pg.wait_for_timeout(900); await pg.evaluate('__t.endTrailer()'); await pg.wait_for_timeout(600)
+        t0 = time.time(); await pg.evaluate("document.getElementById('bNew').click()")
+        viu_celular = False
+        for _ in range(120):
+            x = await st()
+            if x['ph'] and not viu_celular:
+                viu_celular = True; await pg.wait_for_timeout(2200); await pg.screenshot(path=f'{ROOT}/jg_celular.png')
+            if x['s'] == 'play' and not x['b'] and not x['dlg']: break
+            await pg.keyboard.press('Enter'); await pg.wait_for_timeout(350)
+        nota(f'== capítulo 1 começou ({time.time()-t0:.0f}s, celular na abertura: {viu_celular})')
+        if not viu_celular: problema('abertura sem o celular')
+        if 'msg' not in await pg.evaluate('__t.INVx'): problema('mensagem anônima não entrou no inventário')
+        await pg.screenshot(path=f'{ROOT}/jg_lounge.png')
+        await usar('lara'); await usar('coffee'); await usar('marks')
+        for h in ['arranhoes', 'fresta', 'fresta']:
+            await pg.click(f'#sscene .hs[data-h="{h}"]', force=True); await pg.wait_for_timeout(300)
+        await adv()
+        if not await pg.evaluate('__t.S.ssd'): problema('SSD não foi encontrado pela lateral do piano')
+        await usar('piano'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300); await adv()
+        await usar('exit', 0)
+
+        # ---------- capítulo 2 ----------
+        await proximo_capitulo(2)
+        await pg.screenshot(path=f'{ROOT}/jg_c2.png')
+        await usar('alarme', 0); await pg.wait_for_timeout(3600)
+        if await pg.evaluate("__t.NPC2.bianca.g.visible&&!(__t.S.c2.awayUntil>performance.now())"): problema('alarme não tirou a Bianca da mesa')
+        await usar('cartao'); await usar('impressora')
+        p = await pg.evaluate('__t.c2pistas()'); nota(f'  pistas: {p}')
+        await pg.wait_for_timeout(26000); await adv()
+        for k in ['mesa', 'lara', 'bianca', 'nina', 'elisa']:
+            r = await usar(k, 1 if k == 'nina' else 0)
+            if r == 'map': break
+        r = await adv()
+
+        # ---------- recarregar no mapa: Continuar deve abrir o capítulo 3 do zero ----------
+        for _ in range(40):
+            if (await st())['map']: break
+            await pg.wait_for_timeout(500); await adv()
+        save = await pg.evaluate("localStorage.getItem('theacordo.save')")
+        nota(f'  save ao fechar o cap 2: {json.loads(save).get("cap")} fresh={json.loads(save).get("fresh")}')
+        await pg.reload(); await pg.wait_for_timeout(800)
+        await pg.click('#splash'); await pg.wait_for_timeout(900); await pg.evaluate('__t.endTrailer()'); await pg.wait_for_timeout(600)
+        await pg.evaluate("document.getElementById('bCont').click()"); await pg.wait_for_timeout(2500)
+        for _ in range(60):
+            x = await st()
+            if x['s'] in ('play',) and not x['b']: break
+            await adv(); await pg.wait_for_timeout(300)
+        x = await st(); nota(f'== depois de Continuar: capítulo {x["cap"]}, mapa visível: {x["map"]}')
+        if x['cap'] != 3 or x['map']: problema(f'Continuar depois do cap 2 foi para cap {x["cap"]} (mapa {x["map"]}) em vez do cap 3 do zero')
+
+        # ---------- capítulo 3 ----------
+        await pg.screenshot(path=f'{ROOT}/jg_c3.png')
+        # zona restrita antes da hora: anda até a porta da sala do Victor e espera
+        await pg.evaluate("()=>{__t.caio.g.position.set(-5,0,-2.0)}")
+        await pg.wait_for_timeout(1500); await pg.screenshot(path=f'{ROOT}/jg_c3_alerta.png')
+        on = await pg.evaluate("document.getElementById('wanted').classList.contains('on')")
+        nota(f'  alerta de área restrita aceso: {on}')
+        if not on: problema('zona restrita do Victor não acendeu o alerta')
+        await pg.wait_for_timeout(3500); await adv()
+        z = await pg.evaluate("__t.caio.g.position.z"); nota(f'  depois do alerta, Caio em z={z:.1f}')
+        if z > -3.0: problema('Caio não foi tirado da zona restrita')
+        await usar('monitor', 1); await usar('pc')
+        await usar('foto'); await usar('lounge'); await usar('cofre')
+        await usar('elisa')
+        stealth = await pg.evaluate('__t.S.c3.stealth')
+        nota(f'  fase das câmeras: {bool(stealth)}')
+        await pg.evaluate("()=>{__t.caio.g.position.set(5,0,-1.1)}"); await pg.wait_for_timeout(1400); await adv()
+        await usar('servidor', 0); await usar('elisa', 0)
+        await pg.wait_for_timeout(2500); await adv()
+
+        # ---------- capítulo 4 ----------
+        await proximo_capitulo(4)
+        r = await usar('quadro')
+        if r == 'ovl':
+            await pg.screenshot(path=f'{ROOT}/jg_c4_quadro.png')
+            box = await pg.evaluate("(()=>{const r=document.getElementById('ovlX').getBoundingClientRect();return [r.width,r.height,r.top]})()")
+            nota(f'  X do quadro: {box}')
+            await pg.click('#ovlX'); await pg.wait_for_timeout(500)
+            if not await pg.evaluate("document.getElementById('ovl').classList.contains('hide')"): problema('X do quadro não fechou o painel')
+            await adv()
+        r = await usar('cofre')
+        if r == 'ovl':
+            for k in ['1', '4', '0', '3', 'OK']:
+                await pg.click(f'#ovlB .keys button[data-k="{k}"]'); await pg.wait_for_timeout(150)
+            await pg.wait_for_timeout(1500); await adv()
+        r = await usar('pasta', 1); await pg.wait_for_timeout(5000); await adv(1)
+        r = await usar('quadro')
+        if r == 'ovl':
+            await pg.click('#ovlB .face.can[data-n="Bianca"]'); await adv()
+
+        # ---------- capítulo 5 ----------
+        await proximo_capitulo(5)
+        for d in ['d701', 'd702', 'd703', 'd704']:
+            await usar(d)
+        r = await usar('pasta')
+        if r == 'ovl':
+            for n in ['Caio', 'Lara', 'Bianca', 'Nina', 'Victor', 'Elisa']:
+                await pg.click(f'#ovlB .tb button[data-n="{n}"]'); await pg.wait_for_timeout(250)
+            await pg.click('#ovlX')
+        nota(f'  provas: {await pg.evaluate("JSON.stringify(__t.provas())")}')
+        for _ in range(30):
+            try: r = await adv(FINAL)
+            except Exception: pass
+            if 'fim.html' in pg.url: break
+            await pg.wait_for_timeout(400)
+        for _ in range(160):
+            if 'fim.html' in pg.url: break
+            try:
+                x = await st()
+                if x['dec']: await pg.keyboard.press(str(FINAL + 1))
+                elif x['dlg'] or x['ph']: await pg.keyboard.press('Enter')
+            except Exception: pass
+            await pg.wait_for_timeout(400)
+        nota(f'== final: {pg.url.split("/")[-1]} {await pg.evaluate("localStorage.getItem(`theacordo.final`)")}')
+        if 'fim.html' not in pg.url: problema('não chegou na tela de créditos')
+        await pg.wait_for_timeout(1500); await pg.screenshot(path=f'{ROOT}/jg_fim.png')
+        await b.close()
+    srv.terminate()
+    for e in erros: problema('erro de JavaScript: ' + e)
+    print('\n==== RESUMO ====')
+    print('problemas:', len(PROBLEMAS))
+    for p_ in PROBLEMAS: print(' -', p_)
+
+asyncio.run(main())

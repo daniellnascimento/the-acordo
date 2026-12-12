@@ -8,7 +8,9 @@ function saveGame(extra){ try{ const d={v:1,cap:S.cap||1,t:Date.now(),inv:INV.sl
 function loadSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
 setInterval(()=>autosave(),1500);
 function autosave(){ if(S.state==='play'&&!S.busy&&saveSig()!==lastSig)saveGame(); }
-function continueGame(d){ if(d.cap>=2){ SAVE_FIELDS.forEach(k=>{ if(d[k]!==undefined)S[k]=d[k]; }); S.c2=d.c2||{}; INV.length=0; (d.inv||['msg']).forEach(i=>INV.push(i)); if(d.pos)caio.g.position.set(d.pos[0],0,d.pos[1]); lastSig=saveSig(); START[d.cap](true,d); return; } SAVE_FIELDS.forEach(k=>{ if(d[k]!==undefined)S[k]=d[k]; }); INV.length=0; (d.inv||['msg']).forEach(i=>INV.push(i)); if(d.pos)caio.g.position.set(d.pos[0],0,d.pos[1]); lastSig=saveSig();
+// Capítulo fechado não volta: o save aponta pro próximo capítulo, que começa do zero.
+function continueGame(d){ if(d.fresh&&START[d.cap]){ SAVE_FIELDS.forEach(k=>{ if(d[k]!==undefined)S[k]=d[k]; }); S.c2=d.c2||{}; INV.length=0; (d.inv||['msg']).forEach(i=>INV.push(i)); lastSig=saveSig(); START[d.cap](); return; }
+  if(d.cap>=2){ SAVE_FIELDS.forEach(k=>{ if(d[k]!==undefined)S[k]=d[k]; }); S.c2=d.c2||{}; INV.length=0; (d.inv||['msg']).forEach(i=>INV.push(i)); if(d.pos)caio.g.position.set(d.pos[0],0,d.pos[1]); lastSig=saveSig(); START[d.cap](true,d); return; } SAVE_FIELDS.forEach(k=>{ if(d[k]!==undefined)S[k]=d[k]; }); INV.length=0; (d.inv||['msg']).forEach(i=>INV.push(i)); if(d.pos)caio.g.position.set(d.pos[0],0,d.pos[1]); lastSig=saveSig();
   gameMusic(); ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; S.busy=false;
   if(d.done){ endProto(); return; } say([{t:'Você volta de onde parou. O lounge continua em silêncio.',th:1}]); }
 $('splash').onclick=()=>startTrailer();
@@ -80,12 +82,13 @@ const TIPS=['Procure por pistas. Elas estão em todo lugar, até onde ninguém o
 let tipIv=null, tipN=0;
 function showTips(){ const p=$('tipPill'), s=$('tipTxt'); p.classList.remove('hide'); const nx=()=>{ s.style.opacity=0; setTimeout(()=>{ s.textContent=TIPS[tipN++%TIPS.length]; s.style.opacity=1; },450); }; clearInterval(tipIv); s.textContent=TIPS[tipN++%TIPS.length]; s.style.opacity=1; tipIv=setInterval(nx,5200); }
 function hideTips(){ clearInterval(tipIv); $('tipPill').classList.add('hide'); }
-function loading(cb){ S.state='load'; S.loadReady=false; const L=$('lart'); L.querySelectorAll('img').forEach(i=>i.remove());
-  ['k1','k2','k8','k9','k12','k5','k10','k3','k4','k11'].map(k=>'art/'+k+'.jpg').forEach(src=>{const im=new Image();im.src=src;L.insertBefore(im,L.firstChild);}); $('load').classList.remove('hide'); $('ldIcon').classList.remove('hide'); showTips(); $('lart').querySelector('.spin').innerHTML='<i></i>Carregando';
+// Carregamento: completo (todo o elenco) só na primeira vez; entre capítulos é rápido.
+function loading(cb,quick){ S.state='load'; S.loadReady=false; const L=$('lart'); L.querySelectorAll('img').forEach(i=>i.remove());
+  (quick?['k11']:['k1','k2','k8','k9','k12','k5','k10','k3','k4','k11']).map(k=>'art/'+k+'.jpg').forEach(src=>{const im=new Image();im.src=src;if(src.endsWith('k11.jpg'))im.className='grp';L.insertBefore(im,L.firstChild);}); $('load').classList.remove('hide'); $('ldIcon').classList.remove('hide'); showTips(); $('lart').querySelector('.spin').innerHTML='<i></i>Carregando';
   const ims=[...L.querySelectorAll('img')].reverse(); let n=0; const show=()=>{ims.forEach((im,j)=>{ const was=im.classList.contains('on'), now=j===n%ims.length; im.classList.toggle('on',now); if(was&&!now){ im.classList.add('prev'); setTimeout(()=>im.classList.remove('prev'),2000); } }); $('ltip').textContent=TIPS[n%TIPS.length]; n++;};
   show(); const iv=setInterval(show,2600); drone([36.7,55],260,.05);
   const fin=()=>{ clearInterval(iv); S.loadDone=null; $('ldIcon').classList.add('hide'); hideTips(); const L2=$('load'); L2.style.transition='opacity .9s ease-in-out'; L2.style.opacity=0; setTimeout(()=>{ L2.classList.add('hide'); L2.style.opacity=1; cb(); },900); }; S.loadDone=fin;
-  setTimeout(()=>{ if(S.loadDone===fin)fin(); },7800); }
+  setTimeout(()=>{ if(S.loadDone===fin)fin(); },quick?2200:7800); }
 
 /* ---------- itens e inventário ---------- */
 const ITEMS={msg:{n:'Mensagem anônima',img:'art/re_msg.jpg',d:'Chegou às 8h41, assim que eu pisei no lounge. Número desconhecido: "Um de vocês já sabia."'},

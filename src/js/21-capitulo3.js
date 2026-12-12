@@ -22,10 +22,13 @@ function buildC3(P,s){ shell(P,0x2e3036);
   plant(-2.8,-4.4); plant(2.6,-4.4); plant(7.4,4.4);
   const L=(c,i,x,y,z)=>{const l=new THREE.PointLight(c,i,0,1);l.position.set(x,y,z);P.add(l);}; L(0xffa860,10,-5.6,2.2,-3.2); L(0x00b7ac,12,5.6,2.2,-3.2); L(0xffb070,8,0,3,2); L(0xe8358a,6,-6,2,3);
   // câmeras de segurança
-  s.cams=[[1.2,-.4,Math.PI*.15,0],[3.4,1.9,-Math.PI*.6,1.7],[5.9,-.5,Math.PI*.05,3.1]].map(([x,z,base,ph])=>{ const g=new THREE.Group(); g.position.set(x,0,z); P.add(g);
-    const body=box(.22,.14,.3,M(0x202428),0,2.75,0,g); box(.05,.05,.02,new THREE.MeshBasicMaterial({color:0xff2244}),0,2.75,.16,g);
-    const cone=new THREE.Mesh(new THREE.CircleGeometry(2.7,28,-.5,1),new THREE.MeshBasicMaterial({color:0xe8358a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); cone.rotation.x=-Math.PI/2; cone.position.y=.03; g.add(cone);
-    return {g,body,cone,base,ph,x,z}; }); }
+  // câmeras de segurança presas nas paredes, varrendo o corredor que leva à TI
+  s.cams=[[7.9,.4,-Math.PI/2,0,'p'],[1.2,-4.9,0,1.7,'f'],[3.45,-1.32,-Math.PI*.22,3.1,'v']].map(([x,z,base,ph,w])=>{ const g=new THREE.Group(); g.position.set(x,0,z); P.add(g);
+    if(w==='p')box(.3,.08,.08,M(0x2a2d32),-.12,2.75,0,g); else box(.08,.08,.3,M(0x2a2d32),0,2.75,-.12,g);
+    const head=new THREE.Group(); head.position.y=2.62; g.add(head); box(.2,.14,.3,M(0xe7e9ec),0,0,.08,head); box(.12,.1,.04,M(0x111111),0,0,.24,head);
+    const led=box(.04,.04,.02,new THREE.MeshBasicMaterial({color:0xff2244}),.07,.05,.25,head);
+    const cone=new THREE.Mesh(new THREE.CircleGeometry(4.2,32,-Math.PI/2-.45,.9),new THREE.MeshBasicMaterial({color:0xe8358a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); cone.rotation.x=-Math.PI/2; cone.position.y=.03; g.add(cone);
+    return {g,head,led,cone,base,ph,x,z}; }); }
 function startCap3(resume,d){ S.cap=3; S.used={}; S.nexting=false; S.c3=S.c3||{}; enterScene('c3',buildC3); mood(.55,.45,.5,0xffa060); S.obj=5;
   raiP.g.visible=true; raiP.g.position.set(-.2,0,3.2); raiP.g.rotation.y=Math.PI; ivanP.g.visible=!!S.c3.bruno; if(S.c3.bruno){ ivanP.g.position.set(6.2,0,-2.6); }
   if(S.c3.monitor){ openDoor('c3','victor'); } if(S.c3.tiOpen)openDoor('c3','ti');
@@ -34,7 +37,7 @@ function startCap3(resume,d){ S.cap=3; S.used={}; S.nexting=false; S.c3=S.c3||{}
   addHS('monitor',{at:V(0,-4.6),spot:V(0,-3.7),r:1.1,y:2.3,label:'olhar o monitor de segurança',on:()=>!S.c3.monitor,act:c3Monitor},[1.4,1,.4,1.7,0,-4.85]);
   addHS('pc',{at:V(-6.2,-3.9),spot:V(-6.2,-2.6),r:1.1,y:1.4,label:'olhar o computador do Victor',on:()=>!!S.c3.monitor&&!S.c3.pc,act:c3Pc},[.8,.6,.4,1,-6.2,-3.9]);
   addHS('foto',{at:V(-6.9,-3.5),spot:V(-6.7,-2.6),r:1.1,y:1.3,label:'olhar o porta-retrato',on:()=>!!S.c3.monitor&&!S.c3.foto,act:c3Foto},[.4,.5,.3,.9,-6.9,-3.5]);
-  addHS('cofre',{at:V(-7.45,-2.2),spot:V(-6.6,-2.2),r:1.1,y:1.1,label:'olhar o cofre',on:()=>!!S.c3.monitor&&!S.c3.cofre,act:()=>{ S.c3.cofre=1; say([{t:'Um cofre com teclado numérico. Quatro dígitos.',th:1},{t:S.bonus?'14 · 03... o papel do piano. Mas agora não. Alguém pode estar olhando as câmeras.':'Ainda não tenho o que preciso pra isso.',th:1}],c3Check); }},[.8,.9,.7,.45,-7.45,-2.2]);
+  addHS('cofre',{at:V(-7.45,-2.2),spot:V(-6.6,-2.2),r:1.1,y:1.1,label:'olhar o cofre',on:()=>!!S.c3.monitor&&!S.c3.cofre,act:()=>{ S.c3.cofre=1; say([{t:'Um cofre com teclado numérico. Quatro dígitos.',th:1},{t:S.bonus?'14 · 03... o papel do piano. Mas a câmera do corredor está virada pra cá, e a limpeza passa de dez em dez minutos.':'Quatro dígitos e nenhuma pista de quais. Não vou chutar com a câmera olhando.',th:1},{t:'Volto à noite, com calma. O cofre fica pro fim do dia.',th:1}],c3Check); }},[.8,.9,.7,.45,-7.45,-2.2]);
   addHS('proposta',{at:V(1.5,1.2),spot:V(1.5,2.1),r:1.1,y:1.2,label:S.c3.prop1?'olhar a proposta de novo':'olhar a mesa da Bianca',on:()=>!S.c3.prop2,act:c3Proposta},[1.8,1.1,.8,.6,1.8,1.1]);
   addHS('lounge',{at:V(-7.9,2.6),spot:V(-7.1,2.6),r:1.1,y:2.4,label:'ir até o piano do lounge',on:()=>!!S.c3.pc&&!S.c3.piano,act:c3Piano},[.3,2.2,1.4,1.1,-7.9,2.6]);
   addHS('servidor',{at:V(7.4,-2.3),spot:V(6.5,-2.3),r:1.1,y:1.1,label:'olhar o servidor secundário',on:()=>!!S.c3.tiOpen&&S.c3.p3===undefined,act:c3Servidor},[.5,.7,.6,.35,7.4,-2.3]);
@@ -46,7 +49,7 @@ function startCap3(resume,d){ S.cap=3; S.used={}; S.nexting=false; S.c3=S.c3||{}
     ()=>say([{t:'A ala dos fundos. A sala do Victor, trancada. A sala de TI, do outro lado. E aquele monitor de segurança, ligado.',th:1},{n:'Elisa',t:'(baixinho) Caio. Depois a gente conversa. Agora não.'}])); }
 OBJ[5]={get t(){ const c=S.c3||{}; if(!c.monitor)return 'Olhar o monitor de segurança'; if(!c.pc||!c.foto)return 'Procurar pistas na sala do Victor'; if(!c.piano)return 'Ir até o piano do lounge'; if(!c.elisa)return 'Conversar com a Elisa'; if(c.stealth&&!c.tiIn)return 'Chegar à sala de TI sem ser visto'; if(c.tiOpen&&c.p3===undefined)return 'Olhar o servidor secundário'; if(S.ssd&&c.d9===undefined)return 'Falar com a Elisa sobre o SSD'; return ''; },
   p:()=>{ const c=S.c3||{}; if(!c.monitor)return HS.monitor.at; if(!c.pc)return HS.pc.at; if(!c.foto)return HS.foto.at; if(!c.piano)return HS.lounge.at; if(!c.elisa||(S.ssd&&(c.p3!==undefined||c.elisa===2)&&c.d9===undefined))return raiP.g.position; if(c.tiOpen&&c.p3===undefined)return HS.servidor.at; if(c.stealth)return V(5,-1.4); return caio.g.position; }};
-HINTS[5]='Comece pelo monitor no fundo do escritório. Depois das 18h a sala do Victor abre. Na fase das câmeras, espere o cone rosa passar antes de andar.';
+HINTS[5]='Comece pelo monitor no fundo do escritório. Depois das 18h a sala do Victor abre. O cofre fica pra noite (capítulo 4). Chegar perto de sala trancada acende o alerta vermelho: se afaste antes das três estrelas. Na fase das câmeras, espere o cone rosa passar antes de andar.';
 function c3Check(){ setTimeout(()=>{ if(S.state!=='play'||S.cap!==3)return; if(S.busy){ c3Check(); return; } const c=S.c3;
   if(c.end)return; const tiDone=c.p3!==undefined||c.elisa===2, ssdDone=!S.ssd||c.d9!==undefined;
   if(c.monitor&&c.pc&&c.foto&&c.piano&&c.elisa&&tiDone&&ssdDone){ c.end=1; say([{t:'O andar escureceu de vez. Só os monitores e o neon lá fora.',th:1},{t:'O celular vibra.',th:1,fx:()=>{tone(220,0,.12,'square',.05);tone(220,.18,.12,'square',.05);}},{n:'Número desconhecido',t:'Volta à noite. O cofre não abre com pressa.'}],endCap3); } },1200); }
@@ -87,11 +90,22 @@ function c3D9(){ say([{n:'Elisa',t:'E aí? Achou o que precisava?'},{t:'O SSD do
     if(i===0)say([{n:'Elisa',t:'Criptografia simples. A senha é o ramal dele.'},{t:S.c3.ramal?'214. O número na partitura.':'Ela digita três números sem pensar.',th:1},{n:'Elisa',t:'Pronto.'}],()=>victorAudio(()=>{ S.c3.p4=1; c3Check(); }));
     else say([{t:'Vou ter que achar outro jeito.',th:1}],c3Check); },{free:true})); }
 function victorAudio(cb){ say([{t:'O áudio completo.',th:1,fx:()=>{ if(mus)mus.gain.setTargetAtTime(.05,A.currentTime,.5); }},{n:'Victor (áudio)',t:'Se você está ouvindo isso, significa que eles já começaram a procurar por mim. Eu não fui levado. Eu saí.'},{n:'Victor (áudio)',t:'Copiei o Projeto Eclipse antes que alguém apagasse.'},{n:'Victor (áudio)',t:'Não tente me encontrar sem antes descobrir quem autorizou a transferência. Porque eu autorizei uma parte dela sem saber. E você também, Caio.'},{t:'A gravação termina de repente.',th:1,fx:()=>{ noise(.3,.2,1500); if(mus)mus.gain.setTargetAtTime(.26,A.currentTime,1); clue(); }}],cb); }
-function cap3Frame(now){ const s=SC.c3; if(!s)return; const st=S.c3&&S.c3.stealth;
+// Zonas restritas: chegar perto delas antes da hora acende o alerta vermelho (estilo procurado do GTA).
+const C3_ZONES=[{x1:-6,x2:-4,z1:-2.7,z2:-1.4,on:()=>!S.c3.monitor,back:[-5,-3.6],t:'Sala do Victor'},{x1:4,x2:6.2,z1:-2.7,z2:-1.4,on:()=>!S.c3.stealth&&!S.c3.tiOpen,back:[5,-3.8],t:'Sala de TI'}];
+let heat=0, heatT=0;
+function setHeat(v,label){ heat=Math.max(0,Math.min(1,v)); const w=$('wanted'); if(!w)return; w.classList.toggle('on',heat>.02); w.querySelector('b').textContent=label||'Área restrita'; w.querySelector('.st').textContent='★'.repeat(Math.max(1,Math.ceil(heat*3)))+'☆'.repeat(3-Math.max(1,Math.ceil(heat*3))); $('heatFx').style.opacity=(heat*.9).toFixed(2); }
+function cap3Frame(now){ const s=SC.c3; if(!s)return; const c=S.c3||{}, st=c.stealth, dt=Math.min(.1,(now-(heatT||now))/1000); heatT=now;
   if(s.mon)s.mon.material.emissiveIntensity=.25+Math.random()*.15;
-  s.cams.forEach(c=>{ const a=c.base+Math.sin(now/1400+c.ph)*.95; c.g.rotation.y=a; c.cone.material.opacity+=((st?.32:0)-c.cone.material.opacity)*.08;
-    if(st&&S.state==='play'&&!S.busy){ const p=caio.g.position, dx=p.x-c.x, dz=p.z-c.z, d=Math.hypot(dx,dz); if(d<2.6&&d>.2){ const ang=Math.atan2(dx,dz), fwd=a; let diff=ang-fwd; diff=Math.atan2(Math.sin(diff),Math.cos(diff)); if(Math.abs(diff)<.5)c3Caught(); } } });
-  if(st&&S.state==='play'&&!S.busy){ const p=caio.g.position; if(p.x>4.1&&p.x<5.9&&p.z<-.5&&p.z>-1.9)c3EnterTI(); } }
+  const live=S.state==='play'&&!S.busy&&S.cap===3, p=caio.g.position; let seen=false;
+  const zone=C3_ZONES.find(z=>z.on()&&p.x>z.x1&&p.x<z.x2&&p.z>z.z1&&p.z<z.z2);
+  s.cams.forEach(cm=>{ const a=cm.base+Math.sin(now/1400+cm.ph)*.85; cm.head.rotation.y=a-cm.base; cm.g.rotation.y=cm.base; cm.cone.rotation.z=a-cm.base;
+    const want=st?.32:zone?.22:.08; cm.cone.material.opacity+=(want-cm.cone.material.opacity)*.08; cm.led.material.color.setHex(Math.sin(now/220)>0?0xff2244:0x330008);
+    if(live&&(st||zone)){ const dx=p.x-cm.x, dz=p.z-cm.z, d=Math.hypot(dx,dz); if(d<4&&d>.2){ let diff=Math.atan2(dx,dz)-a; diff=Math.atan2(Math.sin(diff),Math.cos(diff)); if(Math.abs(diff)<.45)seen=true; } } });
+  if(live){ if(seen)setHeat(heat+dt*(st?1.6:1.1),st?'Câmera':zone?zone.t:'Câmera'); else if(zone)setHeat(heat+dt*.45,zone.t); else if(heat>0)setHeat(heat-dt*.7);
+    if(heat>=1){ setHeat(0); if(st)c3Caught(); else if(zone){ dest=null; path=[]; tone(1760,0,.12,'square',.08); tone(1320,.2,.2,'square',.08); const f=$('flashR'); f.classList.add('on'); setTimeout(()=>f.classList.remove('on'),500);
+      say([{t:zone.t==='Sala do Victor'?'A câmera virou pra mim. Melhor não chegar perto da sala do Victor antes da limpeza liberar o andar.':'A câmera da TI me pegou de relance. Sem o crachá certo, essa porta só me coloca em problema.',th:1}],()=>{ caio.g.position.set(zone.back[0],0,zone.back[1]); }); } } }
+  else if(S.cap!==3)setHeat(0);
+  if(st&&live){ if(p.x>4.1&&p.x<5.9&&p.z<-.5&&p.z>-1.9)c3EnterTI(); } }
 function endCap3(){ const c=S.c3; const N={o:{x:90,y:215,t:'Ala dos fundos',on:1},
     ga:{x:290,y:120,t:'Recuperou o rosto',on:c.d7===0},gb:{x:290,y:310,t:'Copiou a gravação',on:c.d7===1},
     ea:{x:490,y:120,t:'A Elisa confiou',on:c.elisa===1},eb:{x:490,y:310,t:'A Elisa se fechou',on:c.elisa===2},

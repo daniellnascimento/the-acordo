@@ -51,15 +51,21 @@ function newGame(){ S.cap=1; S.used={}; S.nexting=false; ['c2','c3','c4','c5'].f
   setTimeout(()=>{ $('logo').classList.remove('hide'); tone(55,0,2.5,'sine',.4); setTimeout(()=>{ $('logo').classList.add('hide'); gameMusic();
     typewriter(['*São Caetano do Sul.* Segunda-feira, 16 de março. Oito e quarenta da manhã.','Nesta madrugada, *oito milhões e setecentos mil reais* saíram da *L.A. Group*. Uma startup que ensina o país a aprender... e que esqueceu de vigiar a si mesma.','*O coordenador de vendas desapareceu.* Um projeto foi apagado. E *seis pessoas* estiveram na última reunião.','Você é *Caio Morelli*. Vai andar por esses corredores, examinar o que ninguém quis ver e ouvir o que todos preferem calar.','*Cada escolha deixa um rastro.* Algumas não voltam atrás.','Confie com cuidado. *Alguém aqui já sabia.*','Toque ou clique no chão · andar\nToque ou clique na pessoa ou no objeto · interagir\nToque ou clique na tela · avançar o texto\nToque ou clique na opção · escolher nas decisões\nRodinha do mouse ou pinça · zoom\nA seta rosa mostra o que dá pra examinar'],
       ()=>{ $('intro').classList.add('hide'); ['mm','chap','invB'].forEach(i=>$(i).classList.remove('hide')); S.state='play'; tutorial(()=>phoneIntro(()=>say([{t:'O lounge. A Lara está na poltrona do canto, enterrada no notebook.',th:1}]))); }); },1800); },900); }
-function phoneIntro(cb){ const ph=$('phone'), nt=ph.querySelector('.nt'), hint=ph.querySelector('.hint'), lock=ph.querySelector('.lock'), chat=ph.querySelector('.chat'), bb=ph.querySelector('.bb');
-  S.state='phone'; S.busy=true; [nt,hint,chat,bb].forEach(e=>e.classList.remove('on')); lock.style.opacity=1; ph.classList.remove('hide'); let step=0;
+// Celular em tela cheia: notificação, toque pra abrir, toque pra guardar.
+function phoneMsg(o,cb){ const ph=$('phone'), nt=ph.querySelector('.nt'), hint=ph.querySelector('.hint'), lock=ph.querySelector('.lock'), chat=ph.querySelector('.chat'), bb=ph.querySelector('.bb');
+  const CLK={1:'8:41',2:'10:31',3:'18:42',4:'2:07',5:'23:48'}, prev=S.state, hora=o.hora||CLK[S.cap||1]; S.state='phone'; S.busy=true;
+  nt.querySelector('b').textContent=o.from; nt.querySelector('p').textContent=o.text; nt.querySelector('small span:last-child').textContent='agora';
+  ph.querySelector('.lock .hr').textContent=o.relogio||hora; chat.querySelector('header span').textContent=o.from; chat.querySelector('.day').textContent='hoje, '+hora;
+  bb.innerHTML=''; bb.append(o.text); const sm=document.createElement('small'); sm.textContent=hora; bb.append(sm);
+  hint.textContent='Toque pra abrir'; [nt,hint,chat,bb].forEach(e=>e.classList.remove('on')); lock.style.opacity=1; ph.classList.remove('hide'); let step=0;
   const ding=()=>{ tone(1318,0,.14,'sine',.09); tone(1760,.15,.22,'sine',.08); noise(.5,.04,140); };
-  setTimeout(()=>{ ph.classList.add('on'); },60);
-  setTimeout(()=>{ ding(); ph.classList.add('buzz'); nt.classList.add('on'); setTimeout(()=>ph.classList.remove('buzz'),700); },1100);
-  setTimeout(()=>{ hint.classList.add('on'); step=1; },1900);
-  ph.onclick=()=>{ if(step===1){ step=0; hint.classList.remove('on'); lock.style.opacity=0; chat.classList.add('on'); key(); setTimeout(()=>{ bb.classList.add('on'); tone(880,0,.08,'sine',.05); },500); setTimeout(()=>{ hint.textContent='Toque pra guardar'; hint.classList.add('on'); step=2; },1900); }
-    else if(step===2){ step=0; ph.classList.remove('on'); setTimeout(()=>{ ph.classList.add('hide'); hint.textContent='Toque pra abrir'; S.state='play'; S.busy=false; pickup('msg',()=>say([{t:'"Um de vocês já sabia." Sem nome, sem foto. Só isso.',th:1},{t:'Quem mais recebeu essa mensagem?',th:1,fx:clue}],cb)); },500); } };
+  setTimeout(()=>ph.classList.add('on'),60);
+  setTimeout(()=>{ ding(); ph.classList.add('buzz'); nt.classList.add('on'); setTimeout(()=>ph.classList.remove('buzz'),700); },900);
+  setTimeout(()=>{ hint.classList.add('on'); step=1; },1600);
+  ph.onclick=()=>{ if(step===1){ step=0; hint.classList.remove('on'); lock.style.opacity=0; chat.classList.add('on'); key(); setTimeout(()=>{ bb.classList.add('on'); tone(880,0,.08,'sine',.05); },450); setTimeout(()=>{ hint.textContent='Toque pra guardar'; hint.classList.add('on'); step=2; },1500); }
+    else if(step===2){ step=0; ph.classList.remove('on'); setTimeout(()=>{ ph.classList.add('hide'); S.state=prev==='phone'?'play':prev; cb&&cb(); },450); } };
   S.phoneNext=()=>ph.onclick(); }
+function phoneIntro(cb){ phoneMsg({from:'Número desconhecido',text:'Um de vocês já sabia.',hora:'8:41',relogio:'8:41'},()=>{ S.busy=false; pickup('msg',()=>say([{t:'"Um de vocês já sabia." Sem nome, sem foto. Só isso.',th:1},{t:'Quem mais recebeu essa mensagem?',th:1,fx:clue}],cb)); }); }
 $('bAgain').onclick=()=>location.reload();
 /* ---------- créditos e pós-créditos (prévia) ---------- */
 const CAST2=[['lucas','Caio Morelli','Parcerias','Lucas Belber'],['luanna','Lara Nogueira','SDR','Luanna'],['beatriz','Bianca Ferraz','Closer','Beatriz Silva'],['julia','Nina Duarte','Analista de marketing','Julia'],['gustavo','Victor Salles','Coordenador de vendas','Gustavo Prianti'],['raissa','Elisa Martins','RevOps','Raissa Rios'],['juliab','Sofia Alencar','Visual designer','Júlia Bueno'],['ivan','Bruno Valente','Cofundador e CTO','Ivan'],['danilo','Ricardo Hayashi','CEO e fundador','Danilo']];
@@ -82,4 +88,4 @@ function postCredits(){ const p=$('post'), m=$('mon'); setTimeout(()=>{ // compu
   setTimeout(()=>{ m.style.opacity=0; m.style.transition='opacity 1s'; $('last').style.opacity=1; tone(41.2,0,5,'sine',.4,mus); },21500);
   setTimeout(()=>{ $('last').style.opacity=0; },27500); setTimeout(()=>location.reload(),31000); }
 $('bEnd').onclick=playEnding;
-$('bNext').onclick=()=>{ if(S.nexting||$('map').classList.contains('hide'))return; S.nexting=true; const n=(S.cap||1)+1; $('mtip').style.opacity=0; $('map').classList.add('hide'); loading(()=>{ S.nexting=false; if(START[n])START[n](); }); };
+$('bNext').onclick=()=>{ if(S.nexting||$('map').classList.contains('hide'))return; S.nexting=true; const n=(S.cap||1)+1; $('mtip').style.opacity=0; $('map').classList.add('hide'); loading(()=>{ S.nexting=false; if(START[n])START[n](); },true); };
