@@ -353,3 +353,19 @@ body.wasted #c{transition:filter 2.6s ease-out,transform 6s ease-out;filter:gray
 
 /* arte com todo mundo: aparece inteira, sem corte (o fundo desfocado preenche as sobras) */
 #load .right img.grp,#load .right img.grp.on,#load .right img.grp.prev{object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none;background:#05060a;transform:none;animation:none}
+
+/* tela dos 3 saves */
+#saves{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:#000000c8;backdrop-filter:blur(4px)}
+#saves .box{position:relative;width:min(520px,92vw);background:#0b0a10f2;border:1px solid #e8358a88;border-radius:16px;padding:28px;box-shadow:0 0 40px #e8358a33}
+#saves h3{margin:0 0 18px;padding-right:44px;font:600 20px "Rethink Sans",sans-serif;color:#ffd1e8}
+#saves .list{display:flex;flex-direction:column;gap:10px}
+#saves .slot{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;border-radius:12px;background:#15131c;border:1px solid #ffffff22;color:#fff;cursor:pointer;transition:.2s}
+#saves .slot:hover:not(:disabled){border-color:#ff7fbf;box-shadow:0 0 14px #e8358a55}
+#saves .slot b{font:600 17px "Rethink Sans",sans-serif}
+#saves .slot span{font:13px "Rethink Sans",sans-serif;opacity:.65}
+#saves .slot.vazio b{color:#7fe3da}
+#saves .slot.warn{border-color:#ff3a3a}#saves .slot.warn span{color:#ffb4b4;opacity:1}
+#saves .slot:disabled{opacity:.4;cursor:default}
+#saves .slot.ok{align-items:center;background:#e8358a;border-color:#e8358a}
+#saves input{padding:14px 16px;border-radius:12px;border:1px solid #ff7fbf;background:#000;color:#fff;font:600 17px "Rethink Sans",sans-serif;outline:none}
+#saves .x{position:absolute;top:14px;right:14px;width:36px;height:36px;min-width:36px;min-height:36px;max-height:36px;max-width:36px;box-sizing:border-box;line-height:1;flex:none;aspect-ratio:1/1;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#000;border:1.5px solid #ff7fbf;color:#ffd1e8;font:22px/1 "Rethink Sans",sans-serif;cursor:pointer}

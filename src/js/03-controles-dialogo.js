@@ -135,6 +135,8 @@ function leaveLounge(){
       if(i===0){integ(1); say([{n:'Caio',t:'Estava atrás do piano.'},{n:'Lara',t:'Uma lua... O Victor desenhava isso nas anotações dele. Então ele planejou tudo.'},{n:'Lara',t:'Tô com você, Caio.'}],endProto);}
       else {integ(-1); say([{n:'Caio',t:'Nada. Só fui pegar um café.'},{n:'Lara',t:'...Tá bom.',fx:()=>tone(98,0,1.2,'sine',.15)}],endProto);} }); }); }
 function onKey(e){ const k=e.key.toLowerCase();
+  // tecla usada pra fechar fala, item ou painel não pode, logo em seguida, abrir outra interação
+  if(S.state!=='play'||S.busy||!$('dlg').classList.contains('hide'))S.dlgEnd=performance.now();
   if(S.picking){ if(k==='enter'||k===' '||k==='e'||k==='escape')closePick(); return; }
   if(S.state==='phone'){ if(k==='enter'||k===' '||k==='e')S.phoneNext&&S.phoneNext(); return; }
   if(S.insp){ if(k==='escape'||k==='enter'||k===' '||k==='e'||k==='i'||k==='tab'){e.preventDefault();closeInsp();} return; }

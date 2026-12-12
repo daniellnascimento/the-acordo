@@ -1,14 +1,16 @@
 /* ---------- fluxo ---------- */
-function toTitle(){ if(S.state!=='splash')return; S.state='title'; audio(); A.resume&&A.resume(); menuMusic(); $('splash').classList.add('hide'); $('title').classList.remove('hide'); const d=loadSave(); $('bCont').classList.toggle('hide',!d);
-  // Sem volta: com uma partida em andamento só existe Continuar. Novo jogo volta a aparecer quando a história termina.
-  $('bNew').classList.toggle('hide',!!d);
-  if(d)$('bCont').innerHTML='Continuar <small style="opacity:.6;font-size:.75em">· capítulo '+(d.cap||1)+'</small>'; }
+function toTitle(){ if(S.state!=='splash')return; S.state='title'; audio(); A.resume&&A.resume(); menuMusic(); $('splash').classList.add('hide'); $('title').classList.remove('hide'); const any=[1,2,3].some(n=>readSlot(n)); $('bCont').classList.toggle('hide',!any); $('bNew').classList.remove('hide'); }
 /* ---------- salvamento automático ---------- */
-const SAVE_KEY='theacordo.save', SAVE_FIELDS=['cap','c2','c3','c4','c5','piano','d3','talked','ssd','marks','bonus','board','badge','key','obj','d1','d2','integ','lAsked','left','choice'];
+// Três espaços de salvamento, cada um com um nome. SLOT é o espaço da partida atual.
+const SAVE_VER='4'; let SLOT=1; const slotKey=n=>'theacordo.save.'+n;
+// versão nova dos saves: apaga tudo que era do jogo antigo (todo mundo começa do zero)
+try{ if(localStorage.getItem('theacordo.v')!==SAVE_VER){ Object.keys(localStorage).filter(k=>k.startsWith('theacordo.')||k.startsWith('acordo.')).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('theacordo.v',SAVE_VER); } }catch(e){}
+const readSlot=n=>{ try{ return JSON.parse(localStorage.getItem(slotKey(n))||'null'); }catch(e){ return null; } };
+const SAVE_FIELDS=['cap','c2','c3','c4','c5','piano','d3','talked','ssd','marks','bonus','board','badge','key','obj','d1','d2','integ','lAsked','left','choice'];
 let lastSig='';
 function saveSig(){ return JSON.stringify(SAVE_FIELDS.map(k=>S[k]))+INV.join(','); }
-function saveGame(extra){ try{ const d={v:1,cap:S.cap||1,t:Date.now(),inv:INV.slice(),pos:[caio.g.position.x,caio.g.position.z]}; SAVE_FIELDS.forEach(k=>d[k]=S[k]); Object.assign(d,extra||{}); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); lastSig=saveSig(); const el=$('saveT'); el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }catch(e){} }
-function loadSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
+function saveGame(extra){ try{ const d={v:1,cap:S.cap||1,t:Date.now(),name:S.saveName||('Jogo '+SLOT),inv:INV.slice(),pos:[caio.g.position.x,caio.g.position.z]}; SAVE_FIELDS.forEach(k=>d[k]=S[k]); Object.assign(d,extra||{}); localStorage.setItem(slotKey(SLOT),JSON.stringify(d)); lastSig=saveSig(); const el=$('saveT'); el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }catch(e){} }
+function loadSave(){ return readSlot(SLOT); }
 setInterval(()=>autosave(),1500);
 function autosave(){ if(S.state==='play'&&!S.busy&&saveSig()!==lastSig)saveGame(); }
 // Capítulo fechado não volta: o save aponta pro próximo capítulo, que começa do zero.

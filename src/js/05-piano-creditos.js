@@ -44,8 +44,25 @@ function closePiano(then){ $('piano').classList.add('hide'); if(mus)mus.gain.set
 $('pExit').onclick=()=>closePiano();
 $('bCfg').onclick=()=>$('cfg').classList.remove('hide'); $('bBack').onclick=()=>$('cfg').classList.add('hide');
 $('vMus').oninput=e=>{if(mus)mus.gain.value=+e.target.value;}; $('vSfx').oninput=e=>{if(sfx)sfx.gain.value=+e.target.value;}; $('vSlow').onchange=e=>S.slow=e.target.checked;
-$('bNew').onclick=()=>{ try{localStorage.removeItem(SAVE_KEY);}catch(e){} stopMenu(); const T=$('title'); T.style.transition='opacity .8s ease-in-out'; T.style.opacity=0; setTimeout(()=>{ T.classList.add('hide'); T.style.opacity=1; newGame(); },800); };
-$('bCont').onclick=()=>{ const d=loadSave(); if(!d)return; stopMenu(); const T=$('title'); T.style.transition='opacity .8s ease-in-out'; T.style.opacity=0; setTimeout(()=>{ T.classList.add('hide'); T.style.opacity=1; loading(()=>continueGame(d)); },800); };
+function startNew(slot,name){ SLOT=slot; S.saveName=name; try{localStorage.removeItem(slotKey(slot));}catch(e){} stopMenu(); const T=$('title'); T.style.transition='opacity .8s ease-in-out'; T.style.opacity=0; setTimeout(()=>{ T.classList.add('hide'); T.style.opacity=1; newGame(); saveGame(); },800); }
+$('bNew').onclick=()=>openSaves('new');
+function contSlot(slot){ SLOT=slot; const d=loadSave(); if(!d)return; S.saveName=d.name; stopMenu(); const T=$('title'); T.style.transition='opacity .8s ease-in-out'; T.style.opacity=0; setTimeout(()=>{ T.classList.add('hide'); T.style.opacity=1; loading(()=>continueGame(d)); },800); }
+$('bCont').onclick=()=>openSaves('cont');
+// Tela dos 3 saves: Novo jogo escolhe um espaço (e dá um nome); Continuar escolhe qual partida retomar.
+function openSaves(mode){ const P=$('saves'), L=P.querySelector('.list'); P.querySelector('h3').textContent=mode==='new'?'Novo jogo · escolha um espaço':'Continuar · escolha uma partida'; L.innerHTML=''; click();
+  for(const n of [1,2,3]){ const d=readSlot(n), b=document.createElement('button'); b.className='slot'+(d?'':' vazio');
+    const dt=d?new Date(d.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+new Date(d.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+    b.innerHTML=d?`<b></b><span>Capítulo ${d.cap||1} · ${dt}</span>`:'<b>Espaço vazio</b><span>Toque pra começar aqui</span>'; if(d)b.querySelector('b').textContent=d.name||('Jogo '+n);
+    if(mode==='cont'&&!d){ b.disabled=true; b.querySelector('span').textContent='Sem partida'; }
+    b.onclick=()=>{ if(mode==='cont'){ P.classList.add('hide'); contSlot(n); return; }
+      if(d&&!b.dataset.ok){ b.dataset.ok=1; b.querySelector('span').textContent='Isso apaga essa partida. Toque de novo pra substituir.'; b.classList.add('warn'); return; }
+      askName(n); };
+    L.appendChild(b); }
+  P.classList.remove('hide'); }
+function askName(n){ const P=$('saves'), L=P.querySelector('.list'); P.querySelector('h3').textContent='Como vai se chamar essa partida?';
+  L.innerHTML='<input id="saveName" maxlength="24" autocomplete="off"><button class="slot ok" id="saveGo"><b>Começar</b></button>'; const i=$('saveName'); i.value='Jogo '+n; setTimeout(()=>{ i.focus(); i.select(); },50);
+  const go=()=>{ const nm=(i.value||'').trim()||('Jogo '+n); P.classList.add('hide'); startNew(n,nm.charAt(0).toUpperCase()+nm.slice(1)); };
+  $('saveGo').onclick=go; i.onkeydown=e=>{ e.stopPropagation(); if(e.key==='Enter')go(); if(e.key==='Escape')P.classList.add('hide'); }; }
 function newGame(){ S.cap=1; S.used={}; S.nexting=false; ['c2','c3','c4','c5'].forEach(k=>{S[k]=undefined;}); S.piano=false; S.ssd=false; S.marks=false; S.gap=false; [110,116.5,155.6].forEach(f=>tone(f,.05,2.5,'sawtooth',.08));
   $('intro').classList.remove('hide'); S.state='intro';
   setTimeout(()=>{ $('logo').classList.remove('hide'); tone(55,0,2.5,'sine',.4); setTimeout(()=>{ $('logo').classList.add('hide'); gameMusic();

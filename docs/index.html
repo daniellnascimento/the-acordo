@@ -363,6 +363,22 @@ body.wasted #c{transition:filter 2.6s ease-out,transform 6s ease-out;filter:gray
 /* arte com todo mundo: aparece inteira, sem corte (o fundo desfocado preenche as sobras) */
 #load .right img.grp,#load .right img.grp.on,#load .right img.grp.prev{object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none;background:#05060a;transform:none;animation:none}
 
+/* tela dos 3 saves */
+#saves{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:#000000c8;backdrop-filter:blur(4px)}
+#saves .box{position:relative;width:min(520px,92vw);background:#0b0a10f2;border:1px solid #e8358a88;border-radius:16px;padding:28px;box-shadow:0 0 40px #e8358a33}
+#saves h3{margin:0 0 18px;padding-right:44px;font:600 20px "Rethink Sans",sans-serif;color:#ffd1e8}
+#saves .list{display:flex;flex-direction:column;gap:10px}
+#saves .slot{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;border-radius:12px;background:#15131c;border:1px solid #ffffff22;color:#fff;cursor:pointer;transition:.2s}
+#saves .slot:hover:not(:disabled){border-color:#ff7fbf;box-shadow:0 0 14px #e8358a55}
+#saves .slot b{font:600 17px "Rethink Sans",sans-serif}
+#saves .slot span{font:13px "Rethink Sans",sans-serif;opacity:.65}
+#saves .slot.vazio b{color:#7fe3da}
+#saves .slot.warn{border-color:#ff3a3a}#saves .slot.warn span{color:#ffb4b4;opacity:1}
+#saves .slot:disabled{opacity:.4;cursor:default}
+#saves .slot.ok{align-items:center;background:#e8358a;border-color:#e8358a}
+#saves input{padding:14px 16px;border-radius:12px;border:1px solid #ff7fbf;background:#000;color:#fff;font:600 17px "Rethink Sans",sans-serif;outline:none}
+#saves .x{position:absolute;top:14px;right:14px;width:36px;height:36px;min-width:36px;min-height:36px;max-height:36px;max-width:36px;box-sizing:border-box;line-height:1;flex:none;aspect-ratio:1/1;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#000;border:1.5px solid #ff7fbf;color:#ffd1e8;font:22px/1 "Rethink Sans",sans-serif;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -413,6 +429,7 @@ body.wasted #c{transition:filter 2.6s ease-out,transform 6s ease-out;filter:gray
 <div class="hint">Toque pra abrir</div></div></div>
 <div id="wanted"><span class="st">★☆☆</span><b>Área restrita</b></div><div id="heatFx"></div><div id="c2hud"><span class="tm">3:30</span><span class="pi">Pistas 0/2</span><span class="aw"></span></div><div id="c2toast"></div><div id="alarmFx"></div>
 <div id="fail" class="hide"><div class="band"><b>se lascou</b><span id="failWhy"></span></div><button id="failBtn">Tentar de novo</button></div>
+<div id="saves" class="hide"><div class="box"><button class="x" aria-label="Fechar" onclick="this.closest('#saves').classList.add('hide')">×</button><h3></h3><div class="list"></div></div></div>
 <div id="intro" class="layer hide"><div id="logo" class="hide"><span class="lg"><span class="the">The</span><span class="ac">acordo</span><span class="cf">Confidencial</span></span></div><div id="type"></div><div id="hint">Toque ou clique para avançar</div></div>
 
 <div id="scan"></div>
@@ -738,6 +755,8 @@ function leaveLounge(){
       if(i===0){integ(1); say([{n:'Caio',t:'Estava atrás do piano.'},{n:'Lara',t:'Uma lua... O Victor desenhava isso nas anotações dele. Então ele planejou tudo.'},{n:'Lara',t:'Tô com você, Caio.'}],endProto);}
       else {integ(-1); say([{n:'Caio',t:'Nada. Só fui pegar um café.'},{n:'Lara',t:'...Tá bom.',fx:()=>tone(98,0,1.2,'sine',.15)}],endProto);} }); }); }
 function onKey(e){ const k=e.key.toLowerCase();
+  // tecla usada pra fechar fala, item ou painel não pode, logo em seguida, abrir outra interação
+  if(S.state!=='play'||S.busy||!$('dlg').classList.contains('hide'))S.dlgEnd=performance.now();
   if(S.picking){ if(k==='enter'||k===' '||k==='e'||k==='escape')closePick(); return; }
   if(S.state==='phone'){ if(k==='enter'||k===' '||k==='e')S.phoneNext&&S.phoneNext(); return; }
   if(S.insp){ if(k==='escape'||k==='enter'||k===' '||k==='e'||k==='i'||k==='tab'){e.preventDefault();closeInsp();} return; }
@@ -786,16 +805,18 @@ function renderMap(N,E,last,MSG){
   tone(55,0,2,'sine',.3,mus); setTimeout(tickNode,700); }
 
 /* ---------- fluxo ---------- */
-function toTitle(){ if(S.state!=='splash')return; S.state='title'; audio(); A.resume&&A.resume(); menuMusic(); $('splash').classList.add('hide'); $('title').classList.remove('hide'); const d=loadSave(); $('bCont').classList.toggle('hide',!d);
-  // Sem volta: com uma partida em andamento só existe Continuar. Novo jogo volta a aparecer quando a história termina.
-  $('bNew').classList.toggle('hide',!!d);
-  if(d)$('bCont').innerHTML='Continuar <small style="opacity:.6;font-size:.75em">· capítulo '+(d.cap||1)+'</small>'; }
+function toTitle(){ if(S.state!=='splash')return; S.state='title'; audio(); A.resume&&A.resume(); menuMusic(); $('splash').classList.add('hide'); $('title').classList.remove('hide'); const any=[1,2,3].some(n=>readSlot(n)); $('bCont').classList.toggle('hide',!any); $('bNew').classList.remove('hide'); }
 /* ---------- salvamento automático ---------- */
-const SAVE_KEY='theacordo.save', SAVE_FIELDS=['cap','c2','c3','c4','c5','piano','d3','talked','ssd','marks','bonus','board','badge','key','obj','d1','d2','integ','lAsked','left','choice'];
+// Três espaços de salvamento, cada um com um nome. SLOT é o espaço da partida atual.
+const SAVE_VER='4'; let SLOT=1; const slotKey=n=>'theacordo.save.'+n;
+// versão nova dos saves: apaga tudo que era do jogo antigo (todo mundo começa do zero)
+try{ if(localStorage.getItem('theacordo.v')!==SAVE_VER){ Object.keys(localStorage).filter(k=>k.startsWith('theacordo.')||k.startsWith('acordo.')).forEach(k=>localStorage.removeItem(k)); localStorage.setItem('theacordo.v',SAVE_VER); } }catch(e){}
+const readSlot=n=>{ try{ return JSON.parse(localStorage.getItem(slotKey(n))||'null'); }catch(e){ return null; } };
+const SAVE_FIELDS=['cap','c2','c3','c4','c5','piano','d3','talked','ssd','marks','bonus','board','badge','key','obj','d1','d2','integ','lAsked','left','choice'];
 let lastSig='';
 function saveSig(){ return JSON.stringify(SAVE_FIELDS.map(k=>S[k]))+INV.join(','); }
-function saveGame(extra){ try{ const d={v:1,cap:S.cap||1,t:Date.now(),inv:INV.slice(),pos:[caio.g.position.x,caio.g.position.z]}; SAVE_FIELDS.forEach(k=>d[k]=S[k]); Object.assign(d,extra||{}); localStorage.setItem(SAVE_KEY,JSON.stringify(d)); lastSig=saveSig(); const el=$('saveT'); el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }catch(e){} }
-function loadSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
+function saveGame(extra){ try{ const d={v:1,cap:S.cap||1,t:Date.now(),name:S.saveName||('Jogo '+SLOT),inv:INV.slice(),pos:[caio.g.position.x,caio.g.position.z]}; SAVE_FIELDS.forEach(k=>d[k]=S[k]); Object.assign(d,extra||{}); localStorage.setItem(slotKey(SLOT),JSON.stringify(d)); lastSig=saveSig(); const el=$('saveT'); el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }catch(e){} }
+function loadSave(){ return readSlot(SLOT); }
 setInterval(()=>autosave(),1500);
 function autosave(){ if(S.state==='play'&&!S.busy&&saveSig()!==lastSig)saveGame(); }
 // Capítulo fechado não volta: o save aponta pro próximo capítulo, que começa do zero.
@@ -972,8 +993,25 @@ function closePiano(then){ $('piano').classList.add('hide'); if(mus)mus.gain.set
 $('pExit').onclick=()=>closePiano();
 $('bCfg').onclick=()=>$('cfg').classList.remove('hide'); $('bBack').onclick=()=>$('cfg').classList.add('hide');
 $('vMus').oninput=e=>{if(mus)mus.gain.value=+e.target.value;}; $('vSfx').oninput=e=>{if(sfx)sfx.gain.value=+e.target.value;}; $('vSlow').onchange=e=>S.slow=e.target.checked;
-$('bNew').onclick=()=>{ try{localStorage.removeItem(SAVE_KEY);}catch(e){} stopMenu(); const T=$('title'); T.style.transition='opacity .8s ease-in-out'; T.style.opacity=0; setTimeout(()=>{ T.classList.add('hide'); T.style.opacity=1; newGame(); },800); };
-$('bCont').onclick=()=>{ const d=loadSave(); if(!d)return; stopMenu(); const T=$('title'); T.style.transition='opacity .8s ease-in-out'; T.style.opacity=0; setTimeout(()=>{ T.classList.add('hide'); T.style.opacity=1; loading(()=>continueGame(d)); },800); };
+function startNew(slot,name){ SLOT=slot; S.saveName=name; try{localStorage.removeItem(slotKey(slot));}catch(e){} stopMenu(); const T=$('title'); T.style.transition='opacity .8s ease-in-out'; T.style.opacity=0; setTimeout(()=>{ T.classList.add('hide'); T.style.opacity=1; newGame(); saveGame(); },800); }
+$('bNew').onclick=()=>openSaves('new');
+function contSlot(slot){ SLOT=slot; const d=loadSave(); if(!d)return; S.saveName=d.name; stopMenu(); const T=$('title'); T.style.transition='opacity .8s ease-in-out'; T.style.opacity=0; setTimeout(()=>{ T.classList.add('hide'); T.style.opacity=1; loading(()=>continueGame(d)); },800); }
+$('bCont').onclick=()=>openSaves('cont');
+// Tela dos 3 saves: Novo jogo escolhe um espaço (e dá um nome); Continuar escolhe qual partida retomar.
+function openSaves(mode){ const P=$('saves'), L=P.querySelector('.list'); P.querySelector('h3').textContent=mode==='new'?'Novo jogo · escolha um espaço':'Continuar · escolha uma partida'; L.innerHTML=''; click();
+  for(const n of [1,2,3]){ const d=readSlot(n), b=document.createElement('button'); b.className='slot'+(d?'':' vazio');
+    const dt=d?new Date(d.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+new Date(d.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+    b.innerHTML=d?`<b></b><span>Capítulo ${d.cap||1} · ${dt}</span>`:'<b>Espaço vazio</b><span>Toque pra começar aqui</span>'; if(d)b.querySelector('b').textContent=d.name||('Jogo '+n);
+    if(mode==='cont'&&!d){ b.disabled=true; b.querySelector('span').textContent='Sem partida'; }
+    b.onclick=()=>{ if(mode==='cont'){ P.classList.add('hide'); contSlot(n); return; }
+      if(d&&!b.dataset.ok){ b.dataset.ok=1; b.querySelector('span').textContent='Isso apaga essa partida. Toque de novo pra substituir.'; b.classList.add('warn'); return; }
+      askName(n); };
+    L.appendChild(b); }
+  P.classList.remove('hide'); }
+function askName(n){ const P=$('saves'), L=P.querySelector('.list'); P.querySelector('h3').textContent='Como vai se chamar essa partida?';
+  L.innerHTML='<input id="saveName" maxlength="24" autocomplete="off"><button class="slot ok" id="saveGo"><b>Começar</b></button>'; const i=$('saveName'); i.value='Jogo '+n; setTimeout(()=>{ i.focus(); i.select(); },50);
+  const go=()=>{ const nm=(i.value||'').trim()||('Jogo '+n); P.classList.add('hide'); startNew(n,nm.charAt(0).toUpperCase()+nm.slice(1)); };
+  $('saveGo').onclick=go; i.onkeydown=e=>{ e.stopPropagation(); if(e.key==='Enter')go(); if(e.key==='Escape')P.classList.add('hide'); }; }
 function newGame(){ S.cap=1; S.used={}; S.nexting=false; ['c2','c3','c4','c5'].forEach(k=>{S[k]=undefined;}); S.piano=false; S.ssd=false; S.marks=false; S.gap=false; [110,116.5,155.6].forEach(f=>tone(f,.05,2.5,'sawtooth',.08));
   $('intro').classList.remove('hide'); S.state='intro';
   setTimeout(()=>{ $('logo').classList.remove('hide'); tone(55,0,2.5,'sine',.4); setTimeout(()=>{ $('logo').classList.add('hide'); gameMusic();
@@ -1582,7 +1620,7 @@ function ending(kind){ const P=provas(); if(P.n>=5)achievement('O verdadeiro inv
     continua:['end_continua',[{t:'Manhã de terça. Reunião no aquário de vidro. O Ricardo fecha o notebook.',th:1},{n:'Ricardo',t:'Erro de sistema, transferência revertida em parte, seguro cobre o resto. O Victor pediu licença por tempo indeterminado. Caso encerrado.'},{t:'Ninguém discorda. A Bianca serve café pra todo mundo.',th:1},{n:'Bianca',t:'(ao passar pelo Caio, baixo) Viu? Não doeu nada.'},{t:'De madrugada, no monitor do Caio, uma notificação silenciosa: "Transferência agendada · R$ 2.300.000,00 · Vértice Participações".',th:1}]],
     cumplice:['end_cumplice',[{t:'Uma semana depois. O Caio na mesa que era do Victor.',th:1},{n:'Ricardo',t:'Bom trabalho com aquela confusão. Gosto de gente que resolve sem barulho.'},{t:'A Bianca deixa uma pilha de contratos na mesa.',th:1},{n:'Bianca',t:'Antes do almoço, tá? Nem precisa ler.'},{t:'O Caio assina. Na tela, verde-água sobre preto: "Novo acesso autorizado."',th:1}]]};
   const [img,lines]=scenes[kind];
-  setTimeout(()=>cut(img,lines,()=>{ try{ localStorage.setItem('theacordo.final',JSON.stringify({e:kind,integ:S.integ,p:P.n,t:Date.now()})); const seen=JSON.parse(localStorage.getItem('theacordo.finais')||'[]'); if(!seen.includes(kind))seen.push(kind); localStorage.setItem('theacordo.finais',JSON.stringify(seen)); localStorage.removeItem(SAVE_KEY); }catch(e){}
+  setTimeout(()=>cut(img,lines,()=>{ try{ localStorage.setItem('theacordo.final',JSON.stringify({e:kind,integ:S.integ,p:P.n,t:Date.now()})); const seen=JSON.parse(localStorage.getItem('theacordo.finais')||'[]'); if(!seen.includes(kind))seen.push(kind); localStorage.setItem('theacordo.finais',JSON.stringify(seen)); localStorage.removeItem(slotKey(SLOT)); }catch(e){}
     document.body.style.transition='opacity 1.6s'; document.body.style.opacity=0; if(mus)mus.gain.setTargetAtTime(0,A.currentTime,.6); setTimeout(()=>{ location.href='fim.html'; },1800); }),600); }
 const START={2:startCap2,3:startCap3,4:startCap4,5:startCap5};
 

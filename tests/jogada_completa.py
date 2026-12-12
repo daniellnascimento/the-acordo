@@ -31,7 +31,7 @@ async def main():
         erros = []
         pg.on('pageerror', lambda e: erros.append(str(e)))
         await pg.goto(f'http://localhost:{PORT}/index.html'); await pg.wait_for_timeout(600)
-        await pg.evaluate("localStorage.clear(); localStorage.setItem('theacordo.tut','1')")
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('theacordo.v','4'); localStorage.setItem('theacordo.tut','1')")
 
         async def st():
             return await pg.evaluate("""()=>({s:__t.S.state,b:__t.S.busy,cap:__t.S.cap,
@@ -90,7 +90,9 @@ async def main():
 
         # ---------- capítulo 1 ----------
         await pg.click('#splash'); await pg.wait_for_timeout(900); await pg.evaluate('__t.endTrailer()'); await pg.wait_for_timeout(600)
-        t0 = time.time(); await pg.evaluate("document.getElementById('bNew').click()")
+        t0 = time.time(); await pg.evaluate("document.getElementById('bNew').click()"); await pg.wait_for_timeout(500)
+        await pg.screenshot(path=f'{ROOT}/jg_saves.png')
+        await pg.click('#saves .slot'); await pg.wait_for_timeout(300); await pg.fill('#saveName', 'Teste do Claude'); await pg.screenshot(path=f'{ROOT}/jg_nome.png'); await pg.click('#saveGo')
         viu_celular = False
         for _ in range(120):
             x = await st()
@@ -127,11 +129,13 @@ async def main():
         for _ in range(40):
             if (await st())['map']: break
             await pg.wait_for_timeout(500); await adv()
-        save = await pg.evaluate("localStorage.getItem('theacordo.save')")
+        save = await pg.evaluate("localStorage.getItem('theacordo.save.1')")
         nota(f'  save ao fechar o cap 2: {json.loads(save).get("cap")} fresh={json.loads(save).get("fresh")}')
         await pg.reload(); await pg.wait_for_timeout(800)
         await pg.click('#splash'); await pg.wait_for_timeout(900); await pg.evaluate('__t.endTrailer()'); await pg.wait_for_timeout(600)
-        await pg.evaluate("document.getElementById('bCont').click()"); await pg.wait_for_timeout(2500)
+        await pg.evaluate("document.getElementById('bCont').click()"); await pg.wait_for_timeout(500)
+        await pg.screenshot(path=f'{ROOT}/jg_continuar.png'); nota('  saves na tela: ' + str(await pg.evaluate("[...document.querySelectorAll('#saves .slot b')].map(b=>b.textContent)")))
+        await pg.click('#saves .slot'); await pg.wait_for_timeout(2500)
         for _ in range(60):
             x = await st()
             if x['s'] in ('play',) and not x['b']: break
