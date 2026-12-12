@@ -52,7 +52,7 @@ button:hover,button:focus-visible{border-color:var(--teal);color:#fff;outline:no
 .lg .ac{position:relative;display:inline-block;font:400 1em "Anton",Impact,sans-serif;letter-spacing:.03em}
 .lg .cf{position:absolute;right:2%;bottom:-.32em;font:400 .14em "Special Elite",monospace;color:#ffd1e8;background:#000;border:.12em solid #ff7fbf;padding:.1em .6em;transform:rotate(-6deg);letter-spacing:.04em;text-shadow:0 0 .15em #ff5fa8,0 0 .4em #e8358a,0 0 .8em #e8358a;box-shadow:0 0 .25em #e8358a,0 0 .7em #e8358acc,inset 0 0 .3em #e8358a88;animation:neon 3.2s infinite}
 
-.neon{font-family:"Anton",Impact,sans-serif!important;text-transform:uppercase;letter-spacing:.12em;color:#ff5fa8!important;text-shadow:0 0 6px #e8358a,0 0 18px #e8358a,0 0 34px #e8358a88;animation:neon 3.2s infinite}
+.neon{font-family:"Anton",Impact,sans-serif!important;letter-spacing:.06em;color:#ff5fa8!important;text-shadow:0 0 6px #e8358a,0 0 18px #e8358a,0 0 34px #e8358a88;animation:neon 3.2s infinite}
 #roll .sec.neon{font-size:24px;margin-bottom:-24px}#map .kick.neon{font-size:20px}#chap2 .ck.neon{font-size:24px}#pick .k.neon{font-size:18px}
 @keyframes neon{0%,18%,22%,25%,53%,57%,100%{opacity:1}20%,24%,55%{opacity:.35}}
 
@@ -551,6 +551,14 @@ body.ov #pauseB{display:none}
 .cd .wh{display:flex;flex-direction:column;align-items:center;gap:4px}.cd .wh b{font:700 34px "Rethink Sans";width:52px;padding:8px 0;background:#16191f;border:1px solid #555;border-radius:8px}
 .cd .wh button{background:#222;border:1px solid #444;color:#ddd;border-radius:6px;width:52px;padding:8px 0;cursor:pointer}
 .cd .pri{background:#e8358a;border:0;color:#fff;border-radius:8px;padding:12px 26px;font:600 15px "Rethink Sans";cursor:pointer;margin-top:6px}
+/* celular em pé: personagem centralizado no carregamento (a pessoa fica do lado direito das artes) */
+@media (max-aspect-ratio:4/5){
+  #load .right img{object-fit:cover;object-position:74% 30%;height:66%;top:0;bottom:auto;mask-image:linear-gradient(#000 70%,transparent);-webkit-mask-image:linear-gradient(#000 70%,transparent);transform:none!important;animation:none!important}
+  #load .right img.grp{object-fit:contain;object-position:50% 60%;height:66%}
+  #load .left{background:linear-gradient(0deg,#06070a 45%,#06070a00)!important;padding-bottom:calc(max(20px,env(safe-area-inset-bottom)) + 130px)!important}
+  #load .left p{display:none}
+  #trailer .art{background-position:65% center}
+}
 
 </style>
 </head>
@@ -634,7 +642,11 @@ const OBJ=[{t:'Falar com a Lara',p:()=>lara.g.position},{t:'Procurar pistas pelo
 /* ---------- áudio procedural ---------- */
 let A=null,mus,sfx,tension=false,pulseRate=.9,menuNodes=[];
 let MASTER=null; const VOL0=(()=>{ try{ const v=parseFloat(localStorage.getItem('theacordo.vol')); return isNaN(v)?1:v; }catch(e){ return 1; } })();
-function audio(){ if(A)return; A=new (window.AudioContext||window.webkitAudioContext)(); MASTER=A.createGain(); MASTER.gain.value=VOL0; MASTER.connect(A.destination); mus=A.createGain();mus.gain.value=.7;mus.connect(MASTER); sfx=A.createGain();sfx.gain.value=.8;sfx.connect(MASTER); }
+// celular (iPhone/Android): o som só liga dentro de um toque; no iPhone a chave do silencioso também cala o Web Audio,
+// então um <audio> mudo toca no primeiro toque pra colocar a página no modo mídia.
+const unlockAudio=()=>{ try{ audio(); A.resume&&A.resume(); if(!unlockAudio.el){ const el=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='); el.loop=true; el.setAttribute('playsinline',''); el.play().catch(()=>{}); unlockAudio.el=el; } }catch(_){} };
+['touchend','pointerup','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+function audio(){ if(A)return; try{ if(navigator.audioSession)navigator.audioSession.type='playback'; }catch(_){} A=new (window.AudioContext||window.webkitAudioContext)(); MASTER=A.createGain(); MASTER.gain.value=VOL0; MASTER.connect(A.destination); mus=A.createGain();mus.gain.value=.7;mus.connect(MASTER); sfx=A.createGain();sfx.gain.value=.8;sfx.connect(MASTER); }
 function tone(f,t,d,type='sine',v=.2,dest=sfx,slide=0){ if(!A)return; const o=A.createOscillator(),g=A.createGain(); o.type=type;o.frequency.setValueAtTime(f,A.currentTime+t); if(slide)o.frequency.exponentialRampToValueAtTime(slide,A.currentTime+t+d); g.gain.setValueAtTime(0,A.currentTime+t);g.gain.linearRampToValueAtTime(v,A.currentTime+t+.01);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+t+d); o.connect(g);g.connect(dest);o.start(A.currentTime+t);o.stop(A.currentTime+t+d+.05); }
 function noise(d,v=.15,hp=2000,dest=sfx){ if(!A)return; const b=A.createBuffer(1,A.sampleRate*d,A.sampleRate),c=b.getChannelData(0); for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length); const s=A.createBufferSource();s.buffer=b;const f=A.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=A.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(dest);s.start(); }
 
