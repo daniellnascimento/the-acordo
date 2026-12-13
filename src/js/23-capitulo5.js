@@ -42,8 +42,22 @@ function c5Pasta(){ const c=S.c5; c.tabs=c.tabs||{};
   panel(html(),()=>{ if(Object.keys(c.tabs).length>=6&&!c.video)c5Video(); else if(Object.keys(c.tabs).length<6)say([{t:'Ainda tem aba fechada. O Victor não escreveu isso à toa.',th:1}]); });
   const bind=()=>$('ovlB').querySelectorAll('.tb button').forEach(b=>b.onclick=()=>{ click(); const n=b.dataset.n; c.tabs[n]=1; b.classList.add('rd'); const t=$('tabT'); t.textContent=''; let i=0; const full='"'+TABS[n]+'"'; clearInterval(t._i); t._i=setInterval(()=>{ t.textContent=full.slice(0,++i); if(i%2)key(); if(i>=full.length)clearInterval(t._i); },22); });
   bind(); }
+// Vídeo real do Victor (Higgsfield, mesma voz do áudio do cap 3) na TV do lounge, com legenda sincronizada.
+const VCAP=[[0,'Caio. Se você chegou aqui, você já sabe mais do que deveria.'],[5,'Eu descobri o acordo na quinta. Na sexta, na reunião, entendi que não dava pra confiar em ninguém daquela sala. Nem em mim.'],[14,'Sumi pra proteger o Eclipse e pra ver quem ia correr atrás dele. Fui eu que mandei as mensagens. Desculpa ter te usado.'],[22,'O que fazer com as provas agora é com você. Eu já escolhi errado uma vez.']];
 function c5Video(){ S.c5.video=1; const s=SC.c5; s.scr.material.emissiveIntensity=1.4;
-  cut('cut_victor',[{t:'A TV do lounge liga sozinha.',th:1,fx:()=>{ noise(.5,.12,1200); if(mus)mus.gain.setTargetAtTime(.05,A.currentTime,.5); }},{n:'Victor (vídeo)',t:'Caio. Se você chegou aqui, você já sabe mais do que deveria.'},{n:'Victor (vídeo)',t:'Eu descobri o acordo na quinta. Na sexta, na reunião, entendi que não dava pra confiar em ninguém daquela sala. Nem em mim.'},{n:'Victor (vídeo)',t:'Sumi pra proteger o Eclipse e pra ver quem ia correr atrás dele. Fui eu que mandei as mensagens. Desculpa ter te usado.'},{n:'Victor (vídeo)',t:'O que fazer com as provas agora é com você. Eu já escolhi errado uma vez.'},{t:'O vídeo corta antes de ele terminar a frase.',th:1,fx:()=>{ noise(.3,.2,1500); if(mus)mus.gain.setTargetAtTime(.26,A.currentTime,1); }}],c5Bianca); }
+  const fim=()=>cut('cut_victor',[{t:'O vídeo corta antes de ele terminar a frase.',th:1,fx:()=>{ noise(.3,.2,1500); if(mus)mus.gain.setTargetAtTime(.26,A.currentTime,1); }}],c5Bianca);
+  say([{t:'A TV do lounge liga sozinha.',th:1,fx:()=>{ noise(.5,.12,1200); if(mus)mus.gain.setTargetAtTime(.04,A.currentTime,.5); }}],()=>playVictorVideo(fim)); }
+function playVictorVideo(done){ const c=$('cut'); let v=$('cutVid'), cap=$('cutCap');
+  if(!v){ v=document.createElement('video'); v.id='cutVid'; v.setAttribute('playsinline',''); v.preload='auto'; c.appendChild(v); cap=document.createElement('div'); cap.id='cutCap'; c.appendChild(cap); }
+  v.src='snd/victor_video.mp4'; $('cutImg').src='art/cut_victor.jpg'; c.classList.remove('hide'); c.classList.add('vid'); requestAnimationFrame(()=>c.classList.add('on')); ['mm','chap','invB','prompt'].forEach(i=>$(i).classList.add('hide'));
+  S.busy=true; S.state='cut'; let ended=false, k=-1;
+  const end=()=>{ if(ended)return; ended=true; v.pause(); cap.textContent=''; c.classList.remove('vid'); S.busy=false; S.state='play'; done(); };
+  v.ontimeupdate=()=>{ let n=-1; VCAP.forEach(([t],i)=>{ if(v.currentTime>=t)n=i; }); if(n!==k){ k=n; cap.innerHTML=n<0?'':'<b>Victor (vídeo)</b> '+VCAP[n][1]; } };
+  v.onended=end; v.onerror=()=>{ // sem o arquivo: volta pra imagem com as falas
+    if(ended)return; ended=true; c.classList.remove('vid'); S.busy=false; S.state='play'; cut('cut_victor',VCAP.map(([,t])=>({n:'Victor (vídeo)',t})),done); };
+  try{ if(A&&!v._g){ const src=A.createMediaElementSource(v); src.connect(sfx); v._g=1; } }catch(_){}
+  const p=v.play(); if(p&&p.catch)p.catch(()=>{ v.muted=true; v.play().catch(()=>v.onerror()); });
+  setTimeout(()=>{ if(!ended&&v.currentTime<.1)v.onerror(); },6000); }
 function c5Bianca(){ const P=provas();
   if(!P.P1){ say([{t:'Ninguém aparece. Só o zumbido da geladeira e as luzes da cidade.',th:1}],()=>c5Decision(P)); return; }
   S.c5.bianca=1; biaP.g.visible=true; biaP.g.position.set(6,0,-4.2); walkTo(biaP,.8,-2.4,3000,()=>{ biaP.g.rotation.y=-Math.PI/2; resetColl('c5'); });

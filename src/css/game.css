@@ -550,3 +550,7 @@ body.ov #pauseB{display:none}
   #trailer .art{background-position:65% center}
 }
 #intro.beta{background:#000}#intro.beta::before,#intro.beta::after{display:none}#intro.beta #type{background:none;border-color:transparent;box-shadow:none;overflow-wrap:anywhere}
+#cut video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none;z-index:2}
+#cut.vid video{display:block}
+#cutCap{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(860px,92vw);z-index:3;font:500 clamp(15px,2.2vw,20px)/1.45 "Rethink Sans",sans-serif;color:#f1ece3;text-align:center;text-shadow:0 2px 8px #000,0 0 2px #000;pointer-events:none}
+#cutCap b{color:#ff9ad0;font-weight:600;margin-right:.4em}
